@@ -1,0 +1,18 @@
+name: I18NTest
+version: '${project.version}'
+main: com.sparxilium.i18ntest.I18nTestPlugin
+description: Test plugin for the EssentialsI18N API
+api-version: '26.2'
+folia-supported: true
+
+dependencies:
+  server:
+    EssentialsI18N:
+      load: BEFORE
+      required: true
+      join-classpath: true
+
+permissions:
+  i18ntest.use:
+    description: Allows /i18ntest
+    default: true

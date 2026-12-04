@@ -1,41 +1,74 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`8f6d104`
+> 最後修改：2026-12-04 ｜ 基於 commit：`4e32ec9`
 
 ## 環境
 - JDK 25、Maven 3.x
 - Paper：`io.papermc.paper:paper-api:26.2.build.135-stable`（`provided`）。Folia 沒有 26.2 的 `folia-api`，以 paper-api 搭配 `folia-supported: true`。
 - Velocity：`com.velocitypowered:velocity-api:4.3.1`（`provided`）。
+- 平台提供（`provided`）：Adventure／MiniMessage 5.2.0、SnakeYAML、slf4j。
+- 打包進 jar 並 relocate 到 `com.sparxilium.essentialsi18n.libs`：HikariCP、MariaDB Connector/J。
 
 ## 建置
 ```
 mvn package
 ```
-產出 `paper/target/EssentialsI18N-Paper-<version>.jar` 與 `velocity/target/EssentialsI18N-Velocity-<version>.jar`。
+| 產出 | 用途 |
+|------|------|
+| `paper/target/EssentialsI18N-Paper-<version>.jar` | Folia／Paper 插件 |
+| `velocity/target/EssentialsI18N-Velocity-<version>.jar` | Velocity 插件 |
+| `api/target/essentialsi18n-api-<version>.jar` | 給其他插件編譯用 |
+| `testplugin/target/I18NTest-<version>.jar` | API 測試插件（Paper），不隨正式版發佈 |
 
 ## 模組
 | 模組 | 說明 |
 |------|------|
-| `common` | 與平台無關的程式（權限常數、訊息、`BuildConstants`）。不得引用任何平台 API；由 shade 打包進各平台 jar |
-| `paper` | Folia／Paper 進入點 `EssentialsI18NPaper`，描述檔 `paper-plugin.yml` |
-| `velocity` | Velocity 進入點 `EssentialsI18NVelocity`，`velocity-plugin.json` 由 `@Plugin` 經 annotation processor 產生 |
+| `api` | 公開 API：`I18n`、`EssentialsI18NProvider`。**套件不可 relocate**，其他插件以原名稱呼叫；修改需維持相容 |
+| `common` | 與平台無關的實作：`I18nService`（快取與查找）、`storage/SqlStorage`、`PluginConfig`、`command/CommandLogic`、`BuiltinTexts`。不得引用任何平台 API |
+| `paper` | Folia／Paper 進入點 `EssentialsI18NPaper`：建立 Brigadier 指令樹、登入事件 |
+| `velocity` | Velocity 進入點 `EssentialsI18NVelocity`：同上；`velocity-plugin.json` 由 `@Plugin` 產生 |
+| `testplugin` | 示範其他插件如何使用 API |
 
-- `common/src/main/java-templates/` 由 templating-maven-plugin 帶入 Maven 屬性（`plugin.id`、`plugin.name`、`project.version`），產生 `BuildConstants`，供 Velocity 的 `@Plugin` 使用。
-- JDK 23 起預設不執行 classpath 上的 annotation processor，velocity 模組以 `<proc>full</proc>` 開啟；移除會導致 jar 缺少 `velocity-plugin.json`。
+## I18N 架構
+- **啟動**（`Bootstrap.start`）：讀 `config.yml` → 連資料庫 → 一次載入全部文本與玩家語言到記憶體 → 註冊內建文本 → `EssentialsI18NProvider.register`。
+  - Paper 在 `onEnable`；相依插件以 `load: BEFORE` 確保之後才啟用。
+  - Velocity 在**建構子**，讓相依插件的建構子或 `ProxyInitializeEvent` 都能取得 API。
+- **查詢**只讀記憶體（`ConcurrentHashMap`），任何執行緒皆可呼叫。
+  - 文本查找：指定語言 → 預設語言；每個語言依序看「管理員覆寫 → 本次執行註冊的預設 → 資料庫中的預設」。
+  - 玩家語言：自選 → 客戶端語言（平台以 `Function<UUID, Locale>` 提供）→ 預設語言。
+- **寫入**只在內容改變時發生，交給單一背景執行緒（`EssentialsI18N-DB`）依序執行，不阻塞遊戲執行緒；關機時最多等 10 秒寫完。
+- **同步**：不自動同步其他伺服器的快取，需 `/i18n reload`。例外：玩家登入時（Paper `AsyncPlayerPreLoginEvent`、Velocity `LoginEvent`）重新讀取該玩家的語言。
+- **參數格式化**（`TextFormatter`）：`{n}` 轉成 `<argN>` 標籤，以 MiniMessage placeholder 代入（字串用 `unparsed`），避免標籤注入。不可改成字串拼接。
+- 資料庫連線失敗時以 memory-only 模式繼續運作並記錄錯誤。
+
+## 資料表（prefix 預設 `essentialsi18n_`）
+| 資料表 | 欄位 | 說明 |
+|--------|------|------|
+| `<prefix>texts` | `namespace, text_key, locale, source, content, updated_at`；PK 為前四欄 | `source` 為 `default`（插件註冊）或 `custom`（管理員覆寫），兩者並存，`reset` 只刪 `custom` |
+| `<prefix>players` | `uuid, locale, updated_at` | 玩家自選語言；選 `auto` 時刪除該列 |
+
+- 字元集 `utf8mb4`、定序 `utf8mb4_bin`（key 區分大小寫）。
+- table prefix 會直接拼進 SQL，`PluginConfig` 限制只能用英數與底線；其他值一律用 PreparedStatement。
 
 ## 慣例
 - 權限命名 `essentialsi18n.<功能>`，常數集中在 `common` 的 `Permissions`。
 - Paper：每個指令用 `.requires(...)` 檢查，並在 `paper-plugin.yml` 宣告、加入 `essentialsi18n.*` 的 `children`。
 - Velocity：沒有描述檔的 `default`；預設允許的指令用 `getPermissionValue(...) != Tristate.FALSE`，預設禁止的用 `hasPermission(...)`。
-- proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 用 `/vhello`）。
-- Folia 不可使用 `BukkitScheduler`，依對象使用 Region／Entity／GlobalRegion／Async scheduler。
+- proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 指令加 `v` 前綴）。
+- 本插件自己的訊息也透過 I18N（namespace `essentialsi18n`，見 `BuiltinTexts`）；新增訊息時 `en_us` 與 `zh_tw` 都要加。
+- Folia 不可使用 `BukkitScheduler`。資料庫 I/O 一律走 `I18nService` 的背景執行緒，或可阻塞的登入事件。
+
+## 建置注意
+- `common/src/main/java-templates/` 由 templating-maven-plugin 產生 `BuildConstants`，供 Velocity 的 `@Plugin` 使用。
+- JDK 23 起預設不執行 annotation processor，velocity 模組以 `<proc>full</proc>` 開啟；移除會導致 jar 缺少 `velocity-plugin.json`。
+- maven-shade-plugin 搭配 ASM 9.11.1，才能 relocate Java 25（class 版本 69）的類別。
 
 ## 測試伺服器（ABMPT）
 | instance | 說明 | game port |
 |----------|------|-----------|
-| `essentialsi18n` | 獨立 Folia 後端 | 65001 |
 | `essentialsi18n-proxy` | Velocity 4.3.1 proxy，玩家從這裡連線 | 65002 |
-| `essentialsi18n-b` | proxy 後面的 Folia 後端（只聽 127.0.0.1） | — |
+| `essentialsi18n-b` | proxy 後面的 Folia 後端（只聽 127.0.0.1），含 I18NTest | — |
+| `essentialsi18n` | 舊的獨立 Folia 後端（已停機，未更新到 I18N 版本） | 65001 |
 
 - 測試 bot 名稱前綴：`EI18N_`。
-- proxy 的 LuckPerms 指令是 `lpv`。
+- proxy 的 LuckPerms 指令是 `lpv`；proxy console 指令走 Velocircon。

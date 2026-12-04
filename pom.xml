@@ -11,9 +11,11 @@
     <name>EssentialsI18N Parent</name>
 
     <modules>
+        <module>api</module>
         <module>common</module>
         <module>paper</module>
         <module>velocity</module>
+        <module>testplugin</module>
     </modules>
 
     <properties>
@@ -23,6 +25,14 @@
         <plugin.id>essentialsi18n</plugin.id>
         <paper.version>26.2.build.135-stable</paper.version>
         <velocity.version>4.3.1</velocity.version>
+        <!-- 以下由 Paper／Velocity 執行環境提供，版本對齊 paper-api 26.2 -->
+        <adventure.version>5.2.0</adventure.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
+        <slf4j.version>2.0.17</slf4j.version>
+        <!-- 以下會 shade 並 relocate 進插件 jar -->
+        <hikaricp.version>7.1.0</hikaricp.version>
+        <mariadb.version>3.5.11</mariadb.version>
+        <libs.package>com.sparxilium.essentialsi18n.libs</libs.package>
     </properties>
 
     <repositories>
@@ -36,8 +46,59 @@
         <dependencies>
             <dependency>
                 <groupId>com.sparxilium</groupId>
+                <artifactId>essentialsi18n-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sparxilium</groupId>
                 <artifactId>essentialsi18n-common</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.kyori</groupId>
+                <artifactId>adventure-api</artifactId>
+                <version>${adventure.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>net.kyori</groupId>
+                <artifactId>adventure-text-minimessage</artifactId>
+                <version>${adventure.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>net.kyori</groupId>
+                <artifactId>adventure-text-serializer-plain</artifactId>
+                <version>${adventure.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.zaxxer</groupId>
+                <artifactId>HikariCP</artifactId>
+                <version>${hikaricp.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.slf4j</groupId>
+                        <artifactId>slf4j-api</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>org.mariadb.jdbc</groupId>
+                <artifactId>mariadb-java-client</artifactId>
+                <version>${mariadb.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.papermc.paper</groupId>
@@ -65,7 +126,20 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-shade-plugin</artifactId>
-                    <version>3.6.0</version>
+                    <version>3.6.2</version>
+                    <!-- relocation 需要能讀 Java 25（class 版本 69）的 ASM -->
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.ow2.asm</groupId>
+                            <artifactId>asm</artifactId>
+                            <version>9.11.1</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.ow2.asm</groupId>
+                            <artifactId>asm-commons</artifactId>
+                            <version>9.11.1</version>
+                        </dependency>
+                    </dependencies>
                     <executions>
                         <execution>
                             <phase>package</phase>
@@ -74,9 +148,38 @@
                                 <createDependencyReducedPom>false</createDependencyReducedPom>
                                 <artifactSet>
                                     <includes>
+                                        <include>com.sparxilium:essentialsi18n-api</include>
                                         <include>com.sparxilium:essentialsi18n-common</include>
+                                        <include>com.zaxxer:HikariCP</include>
+                                        <include>org.mariadb.jdbc:mariadb-java-client</include>
                                     </includes>
                                 </artifactSet>
+                                <!-- api 套件不可 relocate：其他插件以原本的套件名稱呼叫 -->
+                                <relocations>
+                                    <relocation>
+                                        <pattern>com.zaxxer.hikari</pattern>
+                                        <shadedPattern>${libs.package}.hikari</shadedPattern>
+                                    </relocation>
+                                    <relocation>
+                                        <pattern>org.mariadb.jdbc</pattern>
+                                        <shadedPattern>${libs.package}.mariadb</shadedPattern>
+                                    </relocation>
+                                </relocations>
+                                <transformers>
+                                    <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                </transformers>
+                                <filters>
+                                    <filter>
+                                        <artifact>*:*</artifact>
+                                        <excludes>
+                                            <exclude>META-INF/*.SF</exclude>
+                                            <exclude>META-INF/*.DSA</exclude>
+                                            <exclude>META-INF/*.RSA</exclude>
+                                            <exclude>META-INF/versions/*/module-info.class</exclude>
+                                            <exclude>module-info.class</exclude>
+                                        </excludes>
+                                    </filter>
+                                </filters>
                             </configuration>
                         </execution>
                     </executions>

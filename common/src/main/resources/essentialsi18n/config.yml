@@ -1,0 +1,20 @@
+# EssentialsI18N 設定檔
+
+# 伺服器預設語言：玩家沒有自選、客戶端語言也沒有對應文本時使用
+default-locale: en_us
+
+# 文本與玩家語言設定儲存在 MySQL／MariaDB。
+# enabled: false 時只存在記憶體，重開後玩家的語言選擇與管理員覆寫都會消失。
+# proxy 與各後端請連同一個資料庫、使用相同的 table-prefix，才會共用文本與玩家語言。
+database:
+  enabled: false
+  host: localhost
+  port: 3306
+  database: minecraft
+  username: root
+  password: ''
+  # 只能用英數與底線，最長 32 字元
+  table-prefix: essentialsi18n_
+  # true 時要求 TLS 並驗證伺服器憑證
+  use-ssl: false
+  pool-size: 4

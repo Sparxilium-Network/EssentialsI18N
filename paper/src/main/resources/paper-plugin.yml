@@ -11,6 +11,14 @@ permissions:
     default: op
     children:
       essentialsi18n.hello: true
+      essentialsi18n.lang: true
+      essentialsi18n.admin: true
   essentialsi18n.hello:
     description: Allows /hello
     default: true
+  essentialsi18n.lang:
+    description: Allows /lang to choose your own language
+    default: true
+  essentialsi18n.admin:
+    description: Allows /i18n to reload and edit texts
+    default: op
