@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`4e32ec9`
+> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
 
 ## 環境
 - JDK 25、Maven 3.x

@@ -27,11 +27,6 @@ public final class CommandLogic {
         sender.sendMessage(i18n.component(localeOf(sender), BuiltinTexts.NAMESPACE, key, args));
     }
 
-    /** /hello、/vhello */
-    public void hello(Sender sender, String key, String name) {
-        send(sender, key, name);
-    }
-
     /** /lang（無參數）：顯示目前語言與可用語言。 */
     public void showLang(Sender sender, String label) {
         UUID id = sender.uniqueId();

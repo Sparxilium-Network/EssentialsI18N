@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`4e32ec9`
+> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -24,7 +24,6 @@ proxy 與所有後端請連到**同一個資料庫、同一個 `table-prefix`**�
 | `/i18n get <namespace> <key> <語言>` | `/vi18n get ...` | `essentialsi18n.admin` | OP | 查看文本 |
 | `/i18n set <namespace> <key> <語言> <文本>` | `/vi18n set ...` | `essentialsi18n.admin` | OP | 覆寫文本（MiniMessage 格式） |
 | `/i18n reset <namespace> <key> <語言>` | `/vi18n reset ...` | `essentialsi18n.admin` | OP | 移除覆寫，恢復插件預設 |
-| `/hello` | `/vhello` | `essentialsi18n.hello`／`essentialsi18n.vhello` | 所有人 | 範例指令 |
 
 - 修改過的文本與玩家語言會立即寫入資料庫，但**其他伺服器不會自動更新**；請在其他伺服器執行 `reload`。玩家的語言選擇例外，玩家下次登入時會自動套用。
 - Velocity 上「所有人」的權限只有在明確設為 `false` 時才會禁止。

@@ -42,18 +42,17 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
         logic = new CommandLogic(i18n);
         getServer().getPluginManager().registerEvents(this, this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(helloCommand(), "Say hello");
             event.registrar().register(langCommand(), "Choose your language");
             event.registrar().register(adminCommand(), "Manage EssentialsI18N texts");
         });
-        getSLF4JLogger().info("Hello, world!");
+        getSLF4JLogger().info("EssentialsI18N enabled ({} mode)", i18n.persistent() ? "database" : "memory-only");
     }
 
     @Override
     public void onDisable() {
         Bootstrap.stop(i18n);
         i18n = null;
-        getSLF4JLogger().info("Goodbye, world!");
+        getSLF4JLogger().info("EssentialsI18N disabled");
     }
 
     /** 登入前（非主執行緒、可阻塞）重新讀取玩家語言，讓 proxy 或其他後端做的變更生效。 */
@@ -92,16 +91,6 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
             i18n.availableLocales().forEach(builder::suggest);
             return builder.buildFuture();
         });
-    }
-
-    private LiteralCommandNode<CommandSourceStack> helloCommand() {
-        return Commands.literal("hello")
-            .requires(src -> src.getSender().hasPermission(Permissions.HELLO))
-            .executes(ctx -> {
-                logic.hello(sender(ctx), "hello", ctx.getSource().getSender().getName());
-                return Command.SINGLE_SUCCESS;
-            })
-            .build();
     }
 
     private LiteralCommandNode<CommandSourceStack> langCommand() {

@@ -17,3 +17,6 @@
 - 登入重讀：後端設的 zh_tw，bot 重新連線後 proxy `/vhello` 顯示中文。
 - `i18n reset` → 恢復插件預設。
 - 未驗證：「預設內容相同時不重寫 DB」只從程式邏輯確認，未查 DB 寫入紀錄。
+
+## 移除 hello 後（2026-12-04）
+- 重新部署兩台，0 error；bot 經 proxy：`/hello`、`/vhello` → Unknown command；`/lang`、`/vlang`、`/i18ntest` 正常。

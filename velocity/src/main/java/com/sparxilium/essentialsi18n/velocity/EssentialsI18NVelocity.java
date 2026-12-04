@@ -58,16 +58,16 @@ public final class EssentialsI18NVelocity {
     @Subscribe
     public void onProxyInitialize(ProxyInitializeEvent event) {
         var manager = server.getCommandManager();
-        for (BrigadierCommand command : new BrigadierCommand[] {helloCommand(), langCommand(), adminCommand()}) {
+        for (BrigadierCommand command : new BrigadierCommand[] {langCommand(), adminCommand()}) {
             manager.register(manager.metaBuilder(command).plugin(this).build(), command);
         }
-        logger.info("Hello, world!");
+        logger.info("EssentialsI18N enabled ({} mode)", i18n.persistent() ? "database" : "memory-only");
     }
 
     @Subscribe
     public void onProxyShutdown(ProxyShutdownEvent event) {
         Bootstrap.stop(i18n);
-        logger.info("Goodbye, world!");
+        logger.info("EssentialsI18N disabled");
     }
 
     /** 登入時重新讀取玩家語言，讓後端做的變更生效。 */
@@ -97,10 +97,6 @@ public final class EssentialsI18NVelocity {
         };
     }
 
-    private static String name(CommandSource source) {
-        return source instanceof Player player ? player.getUsername() : "CONSOLE";
-    }
-
     private static String arg(CommandContext<CommandSource> ctx, String name) {
         return StringArgumentType.getString(ctx, name);
     }
@@ -118,15 +114,6 @@ public final class EssentialsI18NVelocity {
             i18n.availableLocales().forEach(builder::suggest);
             return builder.buildFuture();
         });
-    }
-
-    private BrigadierCommand helloCommand() {
-        return new BrigadierCommand(literal("vhello")
-            .requires(src -> allowedByDefault(src, Permissions.VHELLO))
-            .executes(ctx -> {
-                logic.hello(sender(ctx), "vhello", name(ctx.getSource()));
-                return Command.SINGLE_SUCCESS;
-            }));
     }
 
     private BrigadierCommand langCommand() {

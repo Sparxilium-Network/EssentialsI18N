@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`4e32ec9`
+> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。完整範例見 `testplugin/`（I18NTest）。
 

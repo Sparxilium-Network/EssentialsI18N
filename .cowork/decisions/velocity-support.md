@@ -8,3 +8,7 @@
 - Velocity 沒有 `default: true`：`/vhello` 以 `Tristate != FALSE` 判斷，達到「預設允許、可明確禁止」。
 - 原本的獨立 instance `essentialsi18n` 無法掛到 proxy 後（backend 必須建立時指定 proxy），另建 `essentialsi18n-b`；`essentialsi18n` 已停機保留。
 - proxy 與後端的 LuckPerms 共用同一資料庫與 `luckperms_` prefix，權限全網一致。
+
+## 更新（2026-12-04）
+- 使用者要求移除範例指令 `/hello`、`/vhello` 與權限 `essentialsi18n.hello`、`essentialsi18n.vhello`。「proxy 指令加 v 前綴」的原則保留（現為 `/vlang`、`/vi18n`）。
+- 資料庫裡已存在的 `essentialsi18n:hello`、`essentialsi18n:vhello` 預設文本列未刪除（無害，只會出現在 `/i18n get`）；需要時可手動 `DELETE ... WHERE namespace='essentialsi18n' AND text_key IN ('hello','vhello')`。

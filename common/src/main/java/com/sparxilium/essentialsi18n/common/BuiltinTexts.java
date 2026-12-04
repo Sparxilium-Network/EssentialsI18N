@@ -12,8 +12,6 @@ public final class BuiltinTexts {
 
     public static void register(I18n i18n) {
         i18n.registerDefaults(NAMESPACE, "en_us", Map.ofEntries(
-            Map.entry("hello", "<green>Hello, {0}!"),
-            Map.entry("vhello", "<aqua>Hello from Velocity, {0}!"),
             Map.entry("lang.current", "<yellow>Your language: <white>{0}</white> ({1})"),
             Map.entry("lang.source.chosen", "chosen"),
             Map.entry("lang.source.auto", "automatic"),
@@ -32,8 +30,6 @@ public final class BuiltinTexts {
             Map.entry("admin.reset-none", "<yellow>No custom text for {0} [{1}]."),
             Map.entry("admin.invalid", "<red>Invalid namespace, key or language.")));
         i18n.registerDefaults(NAMESPACE, "zh_tw", Map.ofEntries(
-            Map.entry("hello", "<green>哈囉，{0}！"),
-            Map.entry("vhello", "<aqua>來自 Velocity 的問候，{0}！"),
             Map.entry("lang.current", "<yellow>你的語言：<white>{0}</white>（{1}）"),
             Map.entry("lang.source.chosen", "自選"),
             Map.entry("lang.source.auto", "自動"),
