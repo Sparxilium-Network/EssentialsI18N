@@ -1,6 +1,6 @@
 name: EssentialsI18N
 version: '${project.version}'
-main: com.sparxilium.essentialsi18n.EssentialsI18N
+main: com.sparxilium.essentialsi18n.paper.EssentialsI18NPaper
 description: Essentials-style commands with i18n support
 api-version: '26.2'
 folia-supported: true

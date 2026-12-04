@@ -1,0 +1,10 @@
+# Velocity 支援（2026-12-04）
+
+- 使用者選擇：Maven 多模組（common／paper／velocity），產出兩個 jar。理由：平台 API 互不引用；ABMPT `plugin_deploy` 依描述檔判斷平台，單一 jar 可能誤判。
+- Velocity 本體：使用者提供 `reference-only/velocity-4.3.1-45.jar`，ABMPT core 名稱 `velocity-4_3_1-45`；velocity-api 用 4.3.1（class 版本 69 = Java 25，全專案維持 release 25）。
+- velocity-api 4.3.1 的 API 與 3.x 相同（`@Plugin`、`ProxyInitializeEvent`、`BrigadierCommand`）。
+- JDK 25 預設 `-proc` 不執行 annotation processor → 必須 `<proc>full</proc>`，否則沒有 `velocity-plugin.json`（實際踩到）。
+- proxy 指令取名 `/vhello`，避免與後端 `/hello` 同名被 proxy 攔截。
+- Velocity 沒有 `default: true`：`/vhello` 以 `Tristate != FALSE` 判斷，達到「預設允許、可明確禁止」。
+- 原本的獨立 instance `essentialsi18n` 無法掛到 proxy 後（backend 必須建立時指定 proxy），另建 `essentialsi18n-b`；`essentialsi18n` 已停機保留。
+- proxy 與後端的 LuckPerms 共用同一資料庫與 `luckperms_` prefix，權限全網一致。
