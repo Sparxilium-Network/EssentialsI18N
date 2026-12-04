@@ -1,0 +1,19 @@
+# Secrets / local-only
+.mcp.json
+.env
+reference-only/
+
+# Agent-private directories
+.claude/
+.codex/
+.gemini/
+
+# Build output
+target/
+build/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
