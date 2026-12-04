@@ -1,6 +1,7 @@
 package com.sparxilium.essentialsi18n.common;
 
 import com.sparxilium.essentialsi18n.api.EssentialsI18NProvider;
+import com.sparxilium.essentialsi18n.common.PluginConfig.StorageConfig;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage;
 import com.sparxilium.essentialsi18n.common.storage.SqlStorage;
 import java.nio.file.Path;
@@ -9,25 +10,29 @@ import java.util.UUID;
 import java.util.function.Function;
 import org.slf4j.Logger;
 
-/** 兩個平台共用的啟動流程：讀設定 → 連資料庫 → 載入快取 → 註冊內建文本 → 公開 API。 */
+/** 兩個平台共用的啟動流程：讀設定 → 開啟儲存 → 載入快取 → 註冊內建文本 → 公開 API。 */
 public final class Bootstrap {
     private Bootstrap() {
     }
 
     public static I18nService start(Path dataDir, Logger logger, Function<UUID, Locale> clientLocale) throws Exception {
         PluginConfig config = PluginConfig.load(dataDir, logger);
+        StorageConfig sc = config.storage();
         I18nStorage storage = null;
-        if (config.database().enabled()) {
-            try {
-                storage = new SqlStorage(config.database(), logger);
-            } catch (Exception e) {
-                logger.error("Could not connect to the database; running in memory-only mode. "
-                    + "Language choices and custom texts will NOT be saved.", e);
-            }
-        } else {
-            logger.warn("Database is disabled in config.yml; running in memory-only mode.");
+        try {
+            storage = switch (sc.type()) {
+                case SQLITE -> SqlStorage.sqlite(dataDir.resolve("data.db"), sc.tablePrefix(), logger);
+                case MYSQL -> SqlStorage.mysql(sc.mysql(), sc.tablePrefix(), logger);
+            };
+        } catch (Exception e) {
+            logger.error("Could not open {} storage; running in memory-only mode. "
+                + "Language choices and custom texts will NOT be saved.", sc.type(), e);
         }
-        I18nService service = new I18nService(logger, config.defaultLocale(), storage, clientLocale);
+        if (storage != null) {
+            logger.info("Default texts registered by plugins are {}stored in the database (storage.store-default-texts)",
+                sc.storeDefaultTexts() ? "" : "not ");
+        }
+        I18nService service = new I18nService(logger, config.defaultLocale(), storage, sc.storeDefaultTexts(), clientLocale);
         service.load();
         BuiltinTexts.register(service);
         EssentialsI18NProvider.register(service);

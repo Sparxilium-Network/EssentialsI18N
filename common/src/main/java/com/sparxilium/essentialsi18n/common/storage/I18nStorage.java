@@ -40,7 +40,8 @@ public interface I18nStorage extends AutoCloseable {
     record Snapshot(List<TextRow> texts, Map<UUID, String> playerLocales) {
     }
 
-    Snapshot loadAll() throws Exception;
+    /** @param includeDefaults false 時只載入管理員覆寫（{@link Source#CUSTOM}）的文本 */
+    Snapshot loadAll(boolean includeDefaults) throws Exception;
 
     /** 新增或更新同一 namespace、同一語言的多筆預設文本。 */
     void upsertDefaults(String namespace, String locale, Map<String, String> texts) throws Exception;

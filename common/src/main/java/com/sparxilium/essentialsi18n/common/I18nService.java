@@ -31,11 +31,13 @@ import org.slf4j.Logger;
  * 例外是玩家語言，會在玩家登入時重新讀取該玩家那一列。
  *
  * <p>文本查找順序：指定語言 → 預設語言；每個語言內依序為 管理員覆寫 → 本次執行插件註冊的預設 → 資料庫中的預設。
+ * 「資料庫中的預設」只在 {@code storeDefaults} 開啟時才會讀寫；關閉時資料庫只存管理員覆寫與玩家語言。
  */
 public final class I18nService implements I18n {
     private final Logger logger;
     private final String defaultLocale;
     private final I18nStorage storage;
+    private final boolean storeDefaults;
     private final Function<UUID, Locale> clientLocale;
     private final ExecutorService db;
 
@@ -46,13 +48,16 @@ public final class I18nService implements I18n {
     private final Map<UUID, String> chosen = new ConcurrentHashMap<>();
 
     /**
-     * @param storage      null 表示只用記憶體
-     * @param clientLocale 取得線上玩家的客戶端語言；不在線或未知時回傳 null
+     * @param storage       null 表示只用記憶體
+     * @param storeDefaults 是否把插件註冊的預設文本寫入、並從資料庫讀回
+     * @param clientLocale  取得線上玩家的客戶端語言；不在線或未知時回傳 null
      */
-    public I18nService(Logger logger, String defaultLocale, I18nStorage storage, Function<UUID, Locale> clientLocale) {
+    public I18nService(Logger logger, String defaultLocale, I18nStorage storage, boolean storeDefaults,
+                       Function<UUID, Locale> clientLocale) {
         this.logger = logger;
         this.defaultLocale = Locales.requireLocale(defaultLocale);
         this.storage = storage;
+        this.storeDefaults = storeDefaults;
         this.clientLocale = clientLocale;
         this.db = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "EssentialsI18N-DB");
@@ -71,7 +76,7 @@ public final class I18nService implements I18n {
             return;
         }
         try {
-            apply(storage.loadAll());
+            apply(storage.loadAll(storeDefaults));
         } catch (Exception e) {
             logger.error("Failed to load texts from database", e);
         }
@@ -80,16 +85,18 @@ public final class I18nService implements I18n {
     public record ReloadResult(int texts, int players) {
     }
 
-    /** 從資料庫重新載入全部文本與玩家語言，並補寫資料庫缺少的已註冊預設文本。 */
+    /** 從資料庫重新載入文本與玩家語言；有儲存預設文本時，補寫資料庫缺少的已註冊預設文本。 */
     public CompletableFuture<ReloadResult> reload() {
         if (storage == null) {
-            return CompletableFuture.completedFuture(new ReloadResult(countTexts(), chosen.size()));
+            return CompletableFuture.completedFuture(new ReloadResult(0, chosen.size()));
         }
         return CompletableFuture.supplyAsync(() -> {
             try {
-                Snapshot snapshot = storage.loadAll();
+                Snapshot snapshot = storage.loadAll(storeDefaults);
                 apply(snapshot);
-                resyncRegistered();
+                if (storeDefaults) {
+                    resyncRegistered();
+                }
                 return new ReloadResult(snapshot.texts().size(), snapshot.playerLocales().size());
             } catch (Exception e) {
                 throw new IllegalStateException(e.getMessage(), e);
@@ -103,6 +110,9 @@ public final class I18nService implements I18n {
         for (TextRow row : snapshot.texts()) {
             String locale = Locales.normalize(row.locale());
             if (locale == null || !Locales.isNamespace(row.namespace()) || !Locales.isKey(row.key())) {
+                continue;
+            }
+            if (row.source() == Source.DEFAULT && !storeDefaults) {
                 continue;
             }
             Map<String, Map<String, String>> target = row.source() == Source.CUSTOM ? newCustom : newDefaults;
@@ -166,7 +176,7 @@ public final class I18nService implements I18n {
         for (Map.Entry<String, String> e : texts.entrySet()) {
             String id = id(namespace, e.getKey());
             registered.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
-            if (!Objects.equals(lookupIn(storedDefaults, id, loc), e.getValue())) {
+            if (storeDefaults && !Objects.equals(lookupIn(storedDefaults, id, loc), e.getValue())) {
                 changed.put(e.getKey(), e.getValue());
                 storedDefaults.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
             }
@@ -330,14 +340,6 @@ public final class I18nService implements I18n {
     private static String lookupIn(Map<String, Map<String, String>> map, String id, String locale) {
         Map<String, String> byLocale = map.get(id);
         return byLocale == null ? null : byLocale.get(locale);
-    }
-
-    private int countTexts() {
-        int n = 0;
-        for (Map<String, String> m : registered.values()) {
-            n += m.size();
-        }
-        return n;
     }
 
     private static String id(String namespace, String key) {

@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
+> 最後修改：2026-12-04 ｜ 基於 commit：`7fad076`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。完整範例見 `testplugin/`（I18NTest）。
 
@@ -45,7 +45,8 @@ i18n.registerDefaults("myplugin", "zh_tw", Map.of(
 - **key**：英數與 `_ - .`。
 - **語言代碼**：小寫底線格式，如 `en_us`、`zh_tw`、`ja_jp`。
 - **文本**：[MiniMessage](https://docs.papermc.io/adventure/minimessage/format) 格式，`{0}`、`{1}`… 為參數位置。
-- 每次啟動都可以重新註冊；內容沒變時不會寫入資料庫。管理員用 `/i18n set` 覆寫過的文本不會被蓋掉。
+- 每次啟動都要註冊：預設文本只存在記憶體（除非伺服器開了 `storage.store-default-texts`）。管理員用 `/i18n set` 覆寫過的文本不會被蓋掉。
+- 文本只在**有註冊它的伺服器**上查得到。Velocity 插件要顯示的文本，請在 Velocity 插件裡註冊。
 
 ## 3. 取得文本
 ```java

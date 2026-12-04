@@ -3,18 +3,27 @@
 # 伺服器預設語言：玩家沒有自選、客戶端語言也沒有對應文本時使用
 default-locale: en_us
 
-# 文本與玩家語言設定儲存在 MySQL／MariaDB。
-# enabled: false 時只存在記憶體，重開後玩家的語言選擇與管理員覆寫都會消失。
-# proxy 與各後端請連同一個資料庫、使用相同的 table-prefix，才會共用文本與玩家語言。
-database:
-  enabled: false
-  host: localhost
-  port: 3306
-  database: minecraft
-  username: root
-  password: ''
-  # 只能用英數與底線，最長 32 字元
+storage:
+  # sqlite：存在插件資料夾的 data.db，適合單台伺服器。
+  # mysql ：MySQL／MariaDB。proxy 與多台後端要共用玩家的語言選擇與自訂文本時使用，
+  #         所有伺服器請連同一個資料庫、使用相同的 table-prefix。
+  type: sqlite
+
+  # 是否把插件註冊的預設文本也寫入資料庫。
+  # false（預設）：資料庫只存管理員覆寫的文本與玩家語言，預設文本每次開機由插件重新註冊。
+  # true ：可以直接在資料庫看到並編輯所有插件的文本；proxy 也能顯示只裝在後端的插件文本。
+  store-default-texts: false
+
+  # 資料表名稱前綴，只能用英數與底線，最長 32 字元
   table-prefix: essentialsi18n_
-  # true 時要求 TLS 並驗證伺服器憑證
-  use-ssl: false
-  pool-size: 4
+
+  # type: mysql 時使用
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ''
+    # true 時要求 TLS 並驗證伺服器憑證
+    use-ssl: false
+    pool-size: 4

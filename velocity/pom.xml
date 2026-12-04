@@ -22,6 +22,21 @@
             <groupId>com.velocitypowered</groupId>
             <artifactId>velocity-api</artifactId>
         </dependency>
+        <!--
+          Velocity 沒有內建 SQLite driver（Paper／Folia 有，版本 3.49.1.0），因此只在 Velocity jar 內附。
+          不可 relocate：原生程式庫的 JNI 名稱綁定 org.sqlite 套件。Velocity 每個插件的 classloader 獨立，不會與其他插件衝突。
+        -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.49.1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <build>
@@ -38,6 +53,18 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>default</id>
+                        <configuration>
+                            <artifactSet>
+                                <includes combine.children="append">
+                                    <include>org.xerial:sqlite-jdbc</include>
+                                </includes>
+                            </artifactSet>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

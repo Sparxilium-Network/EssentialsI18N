@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
+> 最後修改：2026-12-04 ｜ 基於 commit：`7fad076`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -12,9 +12,14 @@
 | Velocity | `EssentialsI18N-Velocity-<version>.jar` | proxy 的 `plugins/` |
 
 第一次啟動會產生 `config.yml`（Paper：`plugins/EssentialsI18N/`；Velocity：`plugins/essentialsi18n/`）。
-填入 MySQL／MariaDB 連線資訊並把 `database.enabled` 設為 `true` 後重新啟動。
-proxy 與所有後端請連到**同一個資料庫、同一個 `table-prefix`**，才會共用文本與玩家的語言選擇。
-沒有啟用資料庫時只存在記憶體，重開後玩家的選擇與自訂文本會消失。
+
+| `storage.type` | 適合 | 說明 |
+|----------------|------|------|
+| `sqlite`（預設） | 單台伺服器 | 存在插件資料夾的 `data.db`，不需要另外設定 |
+| `mysql` | proxy＋多台後端 | 填入 `storage.mysql` 的連線資訊。所有伺服器請連**同一個資料庫、同一個 `table-prefix`**，才會共用玩家的語言選擇與自訂文本 |
+
+`storage.store-default-texts`（預設 `false`）：資料庫只存管理員覆寫的文本與玩家語言。
+設為 `true` 時，插件註冊的預設文本也會寫入資料庫，可以直接在資料庫查看、編輯所有文本，proxy 也能顯示只裝在後端的插件文本。
 
 ## 指令與權限
 | 後端指令 | Velocity 指令 | 權限 | 預設 | 說明 |

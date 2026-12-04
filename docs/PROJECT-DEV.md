@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`c247919`
+> 最後修改：2026-12-04 ｜ 基於 commit：`7fad076`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -8,6 +8,7 @@
 - Velocity：`com.velocitypowered:velocity-api:4.3.1`（`provided`）。
 - 平台提供（`provided`）：Adventure／MiniMessage 5.2.0、SnakeYAML、slf4j。
 - 打包進 jar 並 relocate 到 `com.sparxilium.essentialsi18n.libs`：HikariCP、MariaDB Connector/J。
+- SQLite driver（`org.xerial:sqlite-jdbc` 3.49.1.0）：Paper／Folia 由伺服器提供；**只有 Velocity jar 內附**（約 13 MB，不可 relocate，因為原生程式庫的 JNI 名稱綁定 `org.sqlite`）。
 
 ## 建置
 ```
@@ -30,16 +31,21 @@ mvn package
 | `testplugin` | 示範其他插件如何使用 API |
 
 ## I18N 架構
-- **啟動**（`Bootstrap.start`）：讀 `config.yml` → 連資料庫 → 一次載入全部文本與玩家語言到記憶體 → 註冊內建文本 → `EssentialsI18NProvider.register`。
+- **啟動**（`Bootstrap.start`）：讀 `config.yml` → 開啟儲存（SQLite 或 MySQL）→ 一次載入文本與玩家語言到記憶體 → 註冊內建文本 → `EssentialsI18NProvider.register`。
   - Paper 在 `onEnable`；相依插件以 `load: BEFORE` 確保之後才啟用。
   - Velocity 在**建構子**，讓相依插件的建構子或 `ProxyInitializeEvent` 都能取得 API。
 - **查詢**只讀記憶體（`ConcurrentHashMap`），任何執行緒皆可呼叫。
-  - 文本查找：指定語言 → 預設語言；每個語言依序看「管理員覆寫 → 本次執行註冊的預設 → 資料庫中的預設」。
+  - 文本查找：指定語言 → 預設語言；每個語言依序看「管理員覆寫 → 本次執行註冊的預設 → 資料庫中的預設」。最後一層只在 `store-default-texts: true` 時才讀寫。
   - 玩家語言：自選 → 客戶端語言（平台以 `Function<UUID, Locale>` 提供）→ 預設語言。
 - **寫入**只在內容改變時發生，交給單一背景執行緒（`EssentialsI18N-DB`）依序執行，不阻塞遊戲執行緒；關機時最多等 10 秒寫完。
 - **同步**：不自動同步其他伺服器的快取，需 `/i18n reload`。例外：玩家登入時（Paper `AsyncPlayerPreLoginEvent`、Velocity `LoginEvent`）重新讀取該玩家的語言。
 - **參數格式化**（`TextFormatter`）：`{n}` 轉成 `<argN>` 標籤，以 MiniMessage placeholder 代入（字串用 `unparsed`），避免標籤注入。不可改成字串拼接。
-- 資料庫連線失敗時以 memory-only 模式繼續運作並記錄錯誤。
+- 儲存開啟失敗時以 memory-only 模式繼續運作並記錄錯誤。
+
+## 儲存
+- `storage.type`：`sqlite`（預設，`<資料夾>/data.db`，WAL 模式、單一連線）或 `mysql`。兩者共用 `SqlStorage`，差異集中在 `Dialect`（建表與 upsert 語法）。
+- `storage.store-default-texts`（預設 `false`）：false 時不寫入、也不載入 `source = 'default'` 的列；資料庫只有 `custom` 與玩家語言。
+- 舊版的 `database:` 區段已不再讀取，偵測到時記錄警告並使用 SQLite。
 
 ## 資料表（prefix 預設 `essentialsi18n_`）
 | 資料表 | 欄位 | 說明 |
@@ -47,7 +53,7 @@ mvn package
 | `<prefix>texts` | `namespace, text_key, locale, source, content, updated_at`；PK 為前四欄 | `source` 為 `default`（插件註冊）或 `custom`（管理員覆寫），兩者並存，`reset` 只刪 `custom` |
 | `<prefix>players` | `uuid, locale, updated_at` | 玩家自選語言；選 `auto` 時刪除該列 |
 
-- 字元集 `utf8mb4`、定序 `utf8mb4_bin`（key 區分大小寫）。
+- MySQL：字元集 `utf8mb4`、定序 `utf8mb4_bin`（key 區分大小寫）。SQLite：預設 BINARY 定序，同樣區分大小寫。
 - table prefix 會直接拼進 SQL，`PluginConfig` 限制只能用英數與底線；其他值一律用 PreparedStatement。
 
 ## 慣例
@@ -66,9 +72,9 @@ mvn package
 ## 測試伺服器（ABMPT）
 | instance | 說明 | game port |
 |----------|------|-----------|
-| `essentialsi18n-proxy` | Velocity 4.3.1 proxy，玩家從這裡連線 | 65002 |
-| `essentialsi18n-b` | proxy 後面的 Folia 後端（只聽 127.0.0.1），含 I18NTest | — |
-| `essentialsi18n` | 舊的獨立 Folia 後端（已停機，未更新到 I18N 版本） | 65001 |
+| `essentialsi18n-proxy` | Velocity 4.3.1 proxy，玩家從這裡連線；MySQL | 65002 |
+| `essentialsi18n-b` | proxy 後面的 Folia 後端（只聽 127.0.0.1），含 I18NTest；MySQL | — |
+| `essentialsi18n` | 獨立 Folia 後端，含 I18NTest，使用 SQLite（預設設定） | 65001 |
 
 - 測試 bot 名稱前綴：`EI18N_`。
 - proxy 的 LuckPerms 指令是 `lpv`；proxy console 指令走 Velocircon。
