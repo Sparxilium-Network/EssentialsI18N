@@ -5,7 +5,7 @@
 - velocity-api 4.3.1 的 API 與 3.x 相同（`@Plugin`、`ProxyInitializeEvent`、`BrigadierCommand`）。
 - JDK 25 預設 `-proc` 不執行 annotation processor → 必須 `<proc>full</proc>`，否則沒有 `velocity-plugin.json`（實際踩到）。
 - proxy 指令取名 `/vhello`，避免與後端 `/hello` 同名被 proxy 攔截。
-- Velocity 沒有 `default: true`：`/vhello` 以 `Tristate != FALSE` 判斷，達到「預設允許、可明確禁止」。
+- ~~Velocity 沒有 `default: true`：`/vhello` 以 `Tristate != FALSE` 判斷~~（已由 `permissions-default-deny.md` 取代：所有權限預設不給，一律 `hasPermission`）。
 - 原本的獨立 instance `essentialsi18n` 無法掛到 proxy 後（backend 必須建立時指定 proxy），另建 `essentialsi18n-b`；`essentialsi18n` 已停機保留。
 - proxy 與後端的 LuckPerms 共用同一資料庫與 `luckperms_` prefix，權限全網一致。
 

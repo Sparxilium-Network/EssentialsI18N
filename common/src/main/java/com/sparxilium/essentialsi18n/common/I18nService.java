@@ -46,6 +46,8 @@ public final class I18nService implements I18n {
     private volatile Map<String, Map<String, String>> storedDefaults = new ConcurrentHashMap<>();
     private volatile Map<String, Map<String, String>> custom = new ConcurrentHashMap<>();
     private final Map<UUID, String> chosen = new ConcurrentHashMap<>();
+    /** 尚未寫入資料庫的玩家語言；Optional.empty() 表示要刪除該列 */
+    private final Map<UUID, Optional<String>> pendingLocaleWrites = new ConcurrentHashMap<>();
 
     /**
      * @param storage       null 表示只用記憶體
@@ -202,17 +204,24 @@ public final class I18nService implements I18n {
         return Optional.ofNullable(chosen.get(playerId));
     }
 
+    /**
+     * 語言沒變時不寫入。同一位玩家尚未寫入的變更會合併：佇列中每位玩家最多一筆，寫入時取最新值，
+     * 避免玩家狂刷 /lang 讓寫入佇列無限增長。
+     */
     @Override
     public CompletableFuture<Void> setChosenLocale(UUID playerId, String locale) {
         String loc = locale == null ? null : Locales.requireLocale(locale);
-        if (loc == null) {
-            chosen.remove(playerId);
-        } else {
-            chosen.put(playerId, loc);
+        String previous = loc == null ? chosen.remove(playerId) : chosen.put(playerId, loc);
+        if (storage == null || Objects.equals(previous, loc)) {
+            return CompletableFuture.completedFuture(null);
+        }
+        if (pendingLocaleWrites.put(playerId, Optional.ofNullable(loc)) != null) {
+            return CompletableFuture.completedFuture(null); // 已有排隊中的寫入，會寫入最新值
         }
         return write(() -> {
-            if (storage != null) {
-                storage.setPlayerLocale(playerId, loc);
+            Optional<String> latest = pendingLocaleWrites.remove(playerId);
+            if (latest != null) {
+                storage.setPlayerLocale(playerId, latest.orElse(null));
             }
         }, "save language of " + playerId);
     }

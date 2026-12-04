@@ -17,6 +17,8 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -63,6 +65,15 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
         }
     }
 
+    /**
+     * 權限預設全部不給（含 OP）。Bukkit 的 console／RCON 只算 OP、不會自動擁有 default: false 的權限，
+     * 因此伺服器管理端直接放行；玩家與指令方塊一律需要授權。
+     */
+    private static boolean allowed(CommandSourceStack src, String permission) {
+        CommandSender s = src.getSender();
+        return s instanceof ConsoleCommandSender || s instanceof RemoteConsoleCommandSender || s.hasPermission(permission);
+    }
+
     private static Sender sender(CommandContext<CommandSourceStack> ctx) {
         CommandSender s = ctx.getSource().getSender();
         return new Sender() {
@@ -95,7 +106,7 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
 
     private LiteralCommandNode<CommandSourceStack> langCommand() {
         return Commands.literal("lang")
-            .requires(src -> src.getSender().hasPermission(Permissions.LANG))
+            .requires(src -> allowed(src, Permissions.LANG))
             .executes(ctx -> {
                 logic.showLang(sender(ctx), "lang");
                 return Command.SINGLE_SUCCESS;
@@ -115,7 +126,7 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
 
     private LiteralCommandNode<CommandSourceStack> adminCommand() {
         return Commands.literal("i18n")
-            .requires(src -> src.getSender().hasPermission(Permissions.ADMIN))
+            .requires(src -> allowed(src, Permissions.ADMIN))
             .then(Commands.literal("reload").executes(ctx -> {
                 logic.reload(sender(ctx));
                 return Command.SINGLE_SUCCESS;

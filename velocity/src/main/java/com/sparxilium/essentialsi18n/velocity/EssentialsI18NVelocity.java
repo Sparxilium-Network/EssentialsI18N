@@ -19,7 +19,6 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
-import com.velocitypowered.api.permission.Tristate;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
@@ -77,11 +76,6 @@ public final class EssentialsI18NVelocity {
         return EventTask.async(() -> i18n.refreshPlayerBlocking(id));
     }
 
-    // Velocity 沒有描述檔的 default：預設允許的指令以「未明確設為 false」判斷。
-    private static boolean allowedByDefault(CommandSource src, String permission) {
-        return src.getPermissionValue(permission) != Tristate.FALSE;
-    }
-
     private static Sender sender(CommandContext<CommandSource> ctx) {
         CommandSource s = ctx.getSource();
         return new Sender() {
@@ -118,7 +112,8 @@ public final class EssentialsI18NVelocity {
 
     private BrigadierCommand langCommand() {
         return new BrigadierCommand(literal("vlang")
-            .requires(src -> allowedByDefault(src, Permissions.LANG))
+            // 所有權限預設不給：未設定（UNDEFINED）視為沒有權限
+            .requires(src -> src.hasPermission(Permissions.LANG))
             .executes(ctx -> {
                 logic.showLang(sender(ctx), "vlang");
                 return Command.SINGLE_SUCCESS;

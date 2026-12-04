@@ -1,20 +1,21 @@
 name: EssentialsI18N
 version: '${project.version}'
 main: com.sparxilium.essentialsi18n.paper.EssentialsI18NPaper
-description: Essentials-style commands with i18n support
+description: Shared i18n service for other plugins
 api-version: '26.2'
 folia-supported: true
 
+# 所有權限預設不給（含 OP），需用權限插件授權後才能使用。
 permissions:
   essentialsi18n.*:
     description: Grants all EssentialsI18N permissions
-    default: op
+    default: false
     children:
       essentialsi18n.lang: true
       essentialsi18n.admin: true
   essentialsi18n.lang:
     description: Allows /lang to choose your own language
-    default: true
+    default: false
   essentialsi18n.admin:
     description: Allows /i18n to reload and edit texts
-    default: op
+    default: false

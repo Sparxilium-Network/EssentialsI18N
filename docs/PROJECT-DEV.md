@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`7fad076`
+> 最後修改：2026-12-04 ｜ 基於 commit：`39e6bb0`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -59,7 +59,11 @@ mvn package
 ## 慣例
 - 權限命名 `essentialsi18n.<功能>`，常數集中在 `common` 的 `Permissions`。
 - Paper：每個指令用 `.requires(...)` 檢查，並在 `paper-plugin.yml` 宣告、加入 `essentialsi18n.*` 的 `children`。
-- Velocity：沒有描述檔的 `default`；預設允許的指令用 `getPermissionValue(...) != Tristate.FALSE`，預設禁止的用 `hasPermission(...)`。
+- **所有權限預設不給（含 OP）**：`paper-plugin.yml` 一律 `default: false`；給了才能用。
+- Paper 的 console／RCON 只算 OP，拿不到 `default: false` 的權限，因此 `.requires` 統一走 `allowed(src, perm)`：console 與 RCON 放行，其他（玩家、指令方塊）看 `hasPermission`。
+- Velocity：一律 `hasPermission(...)`（UNDEFINED 視為沒有）；不要再用 `getPermissionValue(...) != Tristate.FALSE`。
+- 資料庫：所有值一律用 `PreparedStatement` 的 `?` 綁定；SQL 字串只能拼接來自設定檔、且經過 regex 驗證的識別字（表名 prefix、JDBC URL 的 host／database）。玩家輸入的語言代碼須通過 `Locales` 格式檢查，`/lang` 另外只接受 `availableLocales()` 內的語言。
+- 玩家語言寫入會合併：同一玩家在寫入執行前的多次變更只寫最後一次（`pendingLocaleWrites`），避免洗指令灌爆寫入佇列。
 - proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 指令加 `v` 前綴）。
 - 本插件自己的訊息也透過 I18N（namespace `essentialsi18n`，見 `BuiltinTexts`）；新增訊息時 `en_us` 與 `zh_tw` 都要加。
 - Folia 不可使用 `BukkitScheduler`。資料庫 I/O 一律走 `I18nService` 的背景執行緒，或可阻塞的登入事件。

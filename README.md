@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`7fad076`
+> 最後修改：2026-12-04 ｜ 基於 commit：`39e6bb0`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -24,14 +24,16 @@
 ## 指令與權限
 | 後端指令 | Velocity 指令 | 權限 | 預設 | 說明 |
 |----------|---------------|------|------|------|
-| `/lang [語言\|auto]` | `/vlang [語言\|auto]` | `essentialsi18n.lang` | 所有人 | 查看或選擇自己的語言；`auto` 改回使用客戶端語言 |
-| `/i18n reload` | `/vi18n reload` | `essentialsi18n.admin` | OP | 從資料庫重新載入 |
-| `/i18n get <namespace> <key> <語言>` | `/vi18n get ...` | `essentialsi18n.admin` | OP | 查看文本 |
-| `/i18n set <namespace> <key> <語言> <文本>` | `/vi18n set ...` | `essentialsi18n.admin` | OP | 覆寫文本（MiniMessage 格式） |
-| `/i18n reset <namespace> <key> <語言>` | `/vi18n reset ...` | `essentialsi18n.admin` | OP | 移除覆寫，恢復插件預設 |
+| `/lang [語言\|auto]` | `/vlang [語言\|auto]` | `essentialsi18n.lang` | 無 | 查看或選擇自己的語言；`auto` 改回使用客戶端語言 |
+| `/i18n reload` | `/vi18n reload` | `essentialsi18n.admin` | 無 | 從資料庫重新載入 |
+| `/i18n get <namespace> <key> <語言>` | `/vi18n get ...` | `essentialsi18n.admin` | 無 | 查看文本 |
+| `/i18n set <namespace> <key> <語言> <文本>` | `/vi18n set ...` | `essentialsi18n.admin` | 無 | 覆寫文本（MiniMessage 格式） |
+| `/i18n reset <namespace> <key> <語言>` | `/vi18n reset ...` | `essentialsi18n.admin` | 無 | 移除覆寫，恢復插件預設 |
 
 - 修改過的文本與玩家語言會立即寫入資料庫，但**其他伺服器不會自動更新**；請在其他伺服器執行 `reload`。玩家的語言選擇例外，玩家下次登入時會自動套用。
-- Velocity 上「所有人」的權限只有在明確設為 `false` 時才會禁止。
+- **所有權限預設都不給（OP 也沒有）**，需用 LuckPerms 等權限插件授權，例如 `lp user <玩家> permission set essentialsi18n.lang true`；想讓所有玩家都能選語言，就把 `essentialsi18n.lang` 給 default 群組。
+- 後端的 console 與 RCON 不受限制，可直接使用 `/i18n`。Velocity 的 console 本來就擁有所有權限。
+- 所有玩家輸入（語言代碼、namespace、key、文本）都先經過格式驗證，再以參數化查詢寫入資料庫，不會造成 SQL 注入；文本參數以純文字插入，不會被解析成 MiniMessage 標籤。
 
 ## 給插件開發者
 見 [docs/I18N-API.md](docs/I18N-API.md)。

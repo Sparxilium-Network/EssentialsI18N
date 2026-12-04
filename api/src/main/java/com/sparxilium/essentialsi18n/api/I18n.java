@@ -48,7 +48,8 @@ public interface I18n {
     Optional<String> chosenLocale(UUID playerId);
 
     /**
-     * 設定玩家自選語言；{@code null} 表示清除，改用客戶端語言。立即生效，資料庫在背景更新。
+     * 設定玩家自選語言；{@code null} 表示清除，改用客戶端語言。立即生效，資料庫在背景更新；
+     * 語言沒變時不寫入，短時間內多次變更會合併成一次寫入。
      */
     CompletableFuture<Void> setChosenLocale(UUID playerId, String locale);
 
