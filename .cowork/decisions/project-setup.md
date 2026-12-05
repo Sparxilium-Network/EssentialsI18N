@@ -6,7 +6,7 @@
 - 建置：Maven（本機沒有 Gradle），Java 25。
 
 ## 授權與 Git（使用者要求，2026-12-06）
-- 授權 **AGPL-3.0**。使用者只說 AGPL3，採 `AGPL-3.0-or-later`（GNU 建議寫法，也與同組織的 ABMPT-TestDummy 一致）。根目錄 `LICENSE` 為 gnu.org 原文（sha256 `0d96a4ff…abcb0`），pom 有 `<licenses>`，jar 內附 `META-INF/LICENSE`。
+- 授權 **AGPL-3.0**。使用者只說 AGPL3，採 `AGPL-3.0-or-later`（GNU 建議寫法，也與同組織的 ABMPT-TestDummy 一致）。根目錄 `LICENSE` 沿用 GitHub 建立 repo 時的 AGPL-3.0 全文（與 gnu.org 原文只差附錄範例的一處換行），pom 有 `<licenses>`，jar 內附 `META-INF/LICENSE`。
 - 相依授權皆與 AGPL-3.0 相容：HikariCP、sqlite-jdbc（Apache-2.0）、MariaDB Connector/J（LGPL-2.1-or-later）；Paper／Velocity API 不打包。
 - Git 改用 **SHA-256** object format。原本 SHA-1 的 6 個 commit 以 `git fast-export | fast-import` 轉入新 repo：檔案內容、commit 訊息、作者與時間都相同，只有 hash 改變（例 `6351910` → `dd7d270`）。2026-12-04 的 `.cowork`／文件裡若提到舊 hash，對照：
 
@@ -20,7 +20,7 @@
   | `6351910` | `dd7d270` | Make permissions default-deny and coalesce language writes |
 
 - 舊 SHA-1 repo 備份：`C:\code\EssentialsI18N-sha1-backup.git`（bare mirror，確認無誤後可刪）。
-- 注意：目前沒有 remote。代管平台需支援 SHA-256 repo 才能 push（push 前要先確認）。
+- Remote：`origin` = `https://github.com/Sparxilium-Network/EssentialsI18N.git`（GitHub 上已是 SHA-256 repo），主分支 `main`。遠端原本只有 GitHub 建立時的 `Initial commit`（只有 LICENSE），以 `--allow-unrelated-histories` 合併；LICENSE 衝突只差一處換行，採遠端版本。本機分支 `master` 已改名為 `main`。push 一律等使用者明確要求。
 
 ## 測試環境（ABMPT）
 | instance | 用途 | 儲存 |
