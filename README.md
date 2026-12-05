@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`39e6bb0`
+> 最後修改：2026-12-06 ｜ 基於 commit：`dd7d270`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -39,3 +39,7 @@
 見 [docs/I18N-API.md](docs/I18N-API.md)。
 
 開發說明見 [docs/PROJECT-DEV.md](docs/PROJECT-DEV.md)。
+
+## 授權
+本專案以 [GNU Affero General Public License v3.0 or later](LICENSE)（AGPL-3.0-or-later）授權。
+修改後散布，或在網路上提供修改後的版本給他人使用時，須依 AGPL 提供對應的原始碼。

@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-04 ｜ 基於 commit：`39e6bb0`
+> 最後修改：2026-12-06 ｜ 基於 commit：`dd7d270`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -72,6 +72,10 @@ mvn package
 - `common/src/main/java-templates/` 由 templating-maven-plugin 產生 `BuildConstants`，供 Velocity 的 `@Plugin` 使用。
 - JDK 23 起預設不執行 annotation processor，velocity 模組以 `<proc>full</proc>` 開啟；移除會導致 jar 缺少 `velocity-plugin.json`。
 - maven-shade-plugin 搭配 ASM 9.11.1，才能 relocate Java 25（class 版本 69）的類別。
+- 授權 AGPL-3.0-or-later：根目錄 `LICENSE` 由 `api`（shade 進兩個插件 jar）與 `testplugin` 打包成 `META-INF/LICENSE`。新增要打包的相依前，先確認授權與 AGPL-3.0 相容。
+
+## Git
+- repo 使用 SHA-256 object format（`git rev-parse --show-object-format` 為 `sha256`），需 Git 2.29 以上；新 clone 會沿用。代管平台也要支援 SHA-256 repo 才能 push。
 
 ## 測試伺服器（ABMPT）
 | instance | 說明 | game port |

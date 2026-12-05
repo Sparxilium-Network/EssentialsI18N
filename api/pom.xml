@@ -19,4 +19,17 @@
             <artifactId>adventure-api</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <resources>
+            <!-- AGPL 授權全文；api 會被 shade 進 Paper／Velocity jar -->
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}</directory>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+        </resources>
+    </build>
 </project>

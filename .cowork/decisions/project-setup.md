@@ -1,9 +1,35 @@
-# 專案初始設定決策（2026-12-04）
+# 專案設定（2026-12-04，更新 2026-12-06）
 
-- 使用者確認：name `EssentialsI18N`、groupId `com.sparxilium`、package `com.sparxilium.essentialsi18n`、權限前綴 `essentialsi18n.`。
-- 平台：Folia 26.2（`reference-only/folia-26.2-7.jar`）。folia-api 無 26.2 → 相依 paper-api `26.2.build.135-stable` + `folia-supported: true`。
-- 建置工具：Maven（本機無 Gradle）。
-- ABMPT instance `essentialsi18n`，建立時 `default_plugins: []`，插件以 `reference-only/` 為準。
-- `reference-only/` 沒有 `plugin/` 子資料夾，插件 jar 直接放在根目錄；除 core jar 外全部視為必裝：abmbt-uuid-convert、FreedomChat、LuckPerms、NextEco、VaultUnlocked、ViaVersion、ViaBackwards。
-- 有 `reference-only/.env` → LuckPerms、NextEco 改用 MySQL（密碼以腳本經 MCP `file_edit` 寫入，未進對話）。table prefix：`luckperms_`、`nexteco_`。
-- 測試 bot 名稱：`EI18N_Bot_1`。
+## 命名與平台（使用者確認）
+- name `EssentialsI18N`、groupId `com.sparxilium`、package `com.sparxilium.essentialsi18n`、權限前綴 `essentialsi18n.`。
+- 平台：Folia 26.2（`reference-only/folia-26.2-7.jar`）。folia-api 沒有 26.2 → 相依 paper-api `26.2.build.135-stable` + `folia-supported: true`。另支援 Velocity 4.3.1（見 `velocity-support.md`）。
+- 建置：Maven（本機沒有 Gradle），Java 25。
+
+## 授權與 Git（使用者要求，2026-12-06）
+- 授權 **AGPL-3.0**。使用者只說 AGPL3，採 `AGPL-3.0-or-later`（GNU 建議寫法，也與同組織的 ABMPT-TestDummy 一致）。根目錄 `LICENSE` 為 gnu.org 原文（sha256 `0d96a4ff…abcb0`），pom 有 `<licenses>`，jar 內附 `META-INF/LICENSE`。
+- 相依授權皆與 AGPL-3.0 相容：HikariCP、sqlite-jdbc（Apache-2.0）、MariaDB Connector/J（LGPL-2.1-or-later）；Paper／Velocity API 不打包。
+- Git 改用 **SHA-256** object format。原本 SHA-1 的 6 個 commit 以 `git fast-export | fast-import` 轉入新 repo：檔案內容、commit 訊息、作者與時間都相同，只有 hash 改變（例 `6351910` → `dd7d270`）。2026-12-04 的 `.cowork`／文件裡若提到舊 hash，對照：
+
+  | SHA-1 | SHA-256 | commit |
+  |-------|---------|--------|
+  | `8f6d104` | `d157535` | Initialize EssentialsI18N Hello World plugin |
+  | `4e32ec9` | `84ccf74` | Add Velocity support with multi-module build |
+  | `c247919` | `b439ffb` | Add shared I18N API with SQL-backed cache |
+  | `7fad076` | `930d6d3` | Remove example hello commands |
+  | `39e6bb0` | `ad19ef3` | Add SQLite storage and make default-text persistence opt-in |
+  | `6351910` | `dd7d270` | Make permissions default-deny and coalesce language writes |
+
+- 舊 SHA-1 repo 備份：`C:\code\EssentialsI18N-sha1-backup.git`（bare mirror，確認無誤後可刪）。
+- 注意：目前沒有 remote。代管平台需支援 SHA-256 repo 才能 push（push 前要先確認）。
+
+## 測試環境（ABMPT）
+| instance | 用途 | 儲存 |
+|----------|------|------|
+| `essentialsi18n` | 獨立 Folia 後端（port 65001），含 I18NTest | SQLite（預設設定） |
+| `essentialsi18n-proxy` | Velocity 4.3.1 proxy（port 65002） | MySQL |
+| `essentialsi18n-b` | proxy 後的 Folia 後端，含 I18NTest | MySQL（與 proxy 共用） |
+
+- 插件以 `reference-only/` 為準，除 core jar 外全部必裝：abmbt-uuid-convert、FreedomChat、LuckPerms、NextEco、VaultUnlocked、ViaVersion、ViaBackwards。建立 instance 時 `default_plugins: []`。
+- `reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）、NextEco（`nexteco_`）用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。
+- 測試 bot：`EI18N_Bot_1`，測完移除。
+- ABMPT `file_write` 不建父資料夾：插件資料夾要先開機一次才存在，再寫設定、重開。
