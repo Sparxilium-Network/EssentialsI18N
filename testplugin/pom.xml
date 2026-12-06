@@ -13,6 +13,11 @@
     <artifactId>i18ntest-paper</artifactId>
     <name>I18NTest</name>
 
+    <properties>
+        <!-- 只有 parent 與 api 會發佈到 Maven 倉庫 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.sparxilium</groupId>

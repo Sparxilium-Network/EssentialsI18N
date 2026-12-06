@@ -10,12 +10,12 @@
   - 捨棄「版本-日期」的原因：依 SemVer 它是 `X.Y.Z` 的 pre-release，排在正式版之前；正式版發佈後若版本沒升，之後的 dev build 會被 Modrinth、Hangar、更新檢查視為比正式版舊。同一天多次推送還得刪除重建 release，下載過的人追不回版本。
   - 參考其他插件（2026-12-06 以 `gh api` 查 release）：Multiverse-Core `5.8.2-pre.1`／`pre.2`、Towny 第 4 位遞增、Plan `5.9.<build>`、ProtocolLib 單一 `dev-build`、LuckPerms patch = commit 數；共通點是開發版帶單調遞增的數字、不用日期當版本、不刪除重建。
   - GitHub 文件沒有說明 Releases 頁面的排序方式；「Latest」只會是最新的非 pre-release。因此正確排序靠版本號本身。
-  - 數字用 `.` 分隔，SemVer 以數字比較（dev.9 < dev.10）。Maven 不認得 `dev`，會排在正式版之後；目前 API 沒有發佈到 Maven 倉庫，若要發佈可改 `-beta.N`。
+  - 數字用 `.` 分隔，SemVer 以數字比較（dev.9 < dev.10）。Maven 不認得 `dev`，會排在正式版之後；因此 Maven 倉庫只放正式版與 `-SNAPSHOT`（見 `maven-repo.md`）。
 - 清理：每次發佈後只保留 N 最大的 10 個 `X.Y.Z-dev.N` pre-release（`gh release delete --cleanup-tag`）。jq 篩選用 `[.]` 而不是 `\.`，避免 YAML／shell／jq 三層跳脫出錯。
 - pom 版本必須是純 `X.Y.Z`，否則 workflow 失敗（避免出現 `1.0.0-SNAPSHOT-dev.3`）。
 - 正式版目前手動發佈；發佈後 pom 要升版。
 - 安全（開發指引：建立 CI 當下就處理安全）：
-  - 不新增任何 secret，只用 `GITHUB_TOKEN`；workflow 預設 `contents: read`，只有發佈 job `contents: write`，建置（會執行 Maven plugin）的 job 拿不到寫入權限。
+  - 建立 pre-release 不新增 secret，只用 `GITHUB_TOKEN`（Maven 倉庫的帳密見 `maven-repo.md`）；workflow 預設 `contents: read`，只有發佈 job `contents: write`，建置（會執行 Maven plugin）的 job 拿不到寫入權限。
   - 第三方 action 釘選 commit SHA：checkout v7.0.1 `3d3c42e5…`、setup-java v6.3.0 `d1374f8a…`、upload-artifact v7.0.2 `cf430e03…`、download-artifact v8.0.2 `9000827c…`（2026-12-06 以 `gh api` 查詢 tag 對應的 commit）。
   - `persist-credentials: false`，checkout 後不留 token。
   - commit 訊息只經由 `env` 傳入，避免 `${{ }}` 直接展開造成指令注入。

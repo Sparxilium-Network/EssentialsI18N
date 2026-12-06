@@ -1,11 +1,20 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-06 ｜ 基於 commit：`81e49b8`
+> 最後修改：2026-12-07 ｜ 基於 commit：`371c493`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。完整範例見 `testplugin/`（I18NTest）。
 
 ## 1. 加入相依
+API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
+
+**Maven**
 ```xml
+<repository>
+    <id>sparxilium</id>
+    <name>M1 Repository</name>
+    <url>https://m1-repo.sparxilium.com/releases</url>
+</repository>
+
 <dependency>
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-api</artifactId>
@@ -13,7 +22,22 @@
     <scope>provided</scope>
 </dependency>
 ```
-不要把 API 打包（shade）進自己的插件。
+
+**Gradle（Kotlin DSL）**
+```kotlin
+repositories {
+    maven("https://m1-repo.sparxilium.com/releases") {
+        name = "sparxilium"
+        content { includeGroup("com.sparxilium") }
+    }
+}
+dependencies {
+    compileOnly("com.sparxilium:essentialsi18n-api:1.0.0")
+}
+```
+- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.0.1-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
+- 倉庫附有 sources 與 javadoc jar，IDE 可直接查看說明。
+- 不要把 API 打包（shade）進自己的插件。
 
 **Paper（`paper-plugin.yml`）**
 ```yaml

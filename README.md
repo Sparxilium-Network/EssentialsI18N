@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-06 ｜ 基於 commit：`81e49b8`
+> 最後修改：2026-12-07 ｜ 基於 commit：`371c493`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -9,6 +9,7 @@
 到 [Releases](https://github.com/Sparxilium-Network/EssentialsI18N/releases) 下載 Paper／Velocity jar，`SHA256SUMS` 可用來核對檔案。
 - 正式版：`X.Y.Z`，例如 `1.0.0`。
 - 開發版（pre-release）：`X.Y.Z-dev.N`，每次推送到 `main` 自動發佈；`X.Y.Z` 是下一個正式版的版本，`N` 越大越新，例如 `1.0.1-dev.12` 比 `1.0.0` 新、比 `1.0.1` 舊。只保留最新 10 個。
+- 插件開發者：API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，用法見 [docs/I18N-API.md](docs/I18N-API.md)。
 
 ## 安裝
 | 平台 | jar | 放置位置 |

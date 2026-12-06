@@ -50,6 +50,21 @@
         </repository>
     </repositories>
 
+    <!-- Maven 倉庫（Reposilite）：只發佈 parent 與 api；正式版到 releases，X.Y.Z-SNAPSHOT 到 snapshots。
+         帳密只存在 CI 的 secret，經 settings.xml 的 server id「sparxilium」帶入，不寫在專案裡 -->
+    <distributionManagement>
+        <repository>
+            <id>sparxilium</id>
+            <name>M1 Repository</name>
+            <url>https://m1-repo.sparxilium.com/releases</url>
+        </repository>
+        <snapshotRepository>
+            <id>sparxilium</id>
+            <name>M1 Repository</name>
+            <url>https://m1-repo.sparxilium.com/snapshots</url>
+        </snapshotRepository>
+    </distributionManagement>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -198,6 +213,21 @@
                             </configuration>
                         </execution>
                     </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>3.1.4</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.4.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>3.12.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
