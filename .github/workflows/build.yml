@@ -1,0 +1,92 @@
+# 每次 push 都建置；推到 main 時另外發佈 pre-release（附 Paper／Velocity／API jar）。
+# 安全：只用 GitHub 自動提供的 GITHUB_TOKEN，不需要額外 secret；
+# 建置 job 只有讀取權限，只有發佈 job 有 contents: write；第三方 action 皆釘選 commit SHA。
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # v6.0.3 起支援 SHA-256 repo
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build
+        run: mvn -B -ntp clean package
+
+      - name: Read version
+        id: version
+        run: echo "version=$(mvn -B -ntp -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_OUTPUT"
+
+      - name: Collect jars
+        run: |
+          mkdir dist
+          cp paper/target/EssentialsI18N-Paper-*.jar velocity/target/EssentialsI18N-Velocity-*.jar api/target/essentialsi18n-api-*.jar dist/
+          rm -f dist/original-*.jar
+          (cd dist && sha256sum *.jar > SHA256SUMS)
+          ls -l dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jars
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  prerelease:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jars
+          path: dist
+
+      - name: Create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+          # commit 訊息只經由環境變數傳入，不直接展開在指令中，避免指令注入
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          tag="v${VERSION}-build.${RUN_NUMBER}"
+          {
+            echo "Automated pre-release build of \`${GITHUB_SHA}\`."
+            echo
+            echo '```'
+            printf '%s\n' "$COMMIT_MESSAGE" | head -n 1
+            echo '```'
+            echo
+            echo 'SHA-256 checksums are in `SHA256SUMS`.'
+          } > notes.md
+          gh release create "$tag" dist/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "EssentialsI18N ${VERSION} build ${RUN_NUMBER}" \
+            --notes-file notes.md

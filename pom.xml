@@ -6,7 +6,7 @@
 
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>EssentialsI18N Parent</name>
 
@@ -130,6 +130,13 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.14.0</version>
+                    <configuration>
+                        <!-- 不使用 @Deprecated API（開發指引 D.7）：建置時列出所有 deprecation 警告 -->
+                        <showWarnings>true</showWarnings>
+                        <compilerArgs>
+                            <arg>-Xlint:deprecation</arg>
+                        </compilerArgs>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>

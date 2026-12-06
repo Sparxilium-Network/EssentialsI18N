@@ -7,6 +7,7 @@
 | `decisions/i18n-design.md` | I18N API 設計：語言來源、default/custom、不自動同步、格式化與注入防護 | i18n, api, cache, sync, minimessage |
 | `decisions/storage-modes.md` | SQLite 預設、MySQL 多台共用、預設文本選擇性入庫 | storage, sqlite, mysql, store-default-texts |
 | `decisions/permissions-default-deny.md` | 所有權限預設不給（含 OP），Paper console／RCON 例外，Velocity 一律 hasPermission | permission, default-deny, console, rcon |
+| `decisions/ci-release.md` | GitHub Actions 建置與 main 的 pre-release、權限與 action 釘選、升版 1.0.0、deprecation 檢查 | ci, github-actions, release, version, deprecation |
 | `verification/i18n-api.md` | I18N API 與 I18NTest 在 proxy 網路上的功能測試 | i18n, bot, override, reload, fallback |
 | `verification/storage-modes.md` | SQLite（Paper／Velocity）與 MySQL、預設文本不入庫的測試 | sqlite, mysql, persistence |
 | `verification/security-audit.md` | 權限預設拒絕與 SQL 注入稽核、bot 實測、寫入合併驗證 | security, sql-injection, permission |

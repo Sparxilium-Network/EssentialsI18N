@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-06 ｜ 基於 commit：`dd7d270`
+> 最後修改：2026-12-06 ｜ 基於 commit：`81e49b8`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -71,11 +71,24 @@ mvn package
 ## 建置注意
 - `common/src/main/java-templates/` 由 templating-maven-plugin 產生 `BuildConstants`，供 Velocity 的 `@Plugin` 使用。
 - JDK 23 起預設不執行 annotation processor，velocity 模組以 `<proc>full</proc>` 開啟；移除會導致 jar 缺少 `velocity-plugin.json`。
+- 編譯一律開 `-Xlint:deprecation`（parent pom），建置不應出現 deprecation 警告；不要用 `@Deprecated` API，也不要用 `@SuppressWarnings("deprecation")` 蓋掉。
 - maven-shade-plugin 搭配 ASM 9.11.1，才能 relocate Java 25（class 版本 69）的類別。
 - 授權 AGPL-3.0-or-later：根目錄 `LICENSE` 由 `api`（shade 進兩個插件 jar）與 `testplugin` 打包成 `META-INF/LICENSE`。新增要打包的相依前，先確認授權與 AGPL-3.0 相容。
 
+## 版本號
+- 格式 `主版本.中版本.小版本`，只寫在 parent `pom.xml`（子模組的 `<parent><version>` 要一起改）；描述檔與 `BuildConstants` 由建置帶入。不加 `-SNAPSHOT`。
+- 主版本只有專案擁有者能改；新功能、新指令、設定或資料表／API 變動升中版本（小版本歸零）；修 bug、文件、重構升小版本。一輪工作只升一次。
+
 ## Git
-- repo 使用 SHA-256 object format（`git rev-parse --show-object-format` 為 `sha256`），需 Git 2.29 以上；新 clone 會沿用。代管平台也要支援 SHA-256 repo 才能 push。
+- repo 使用 SHA-256 object format（`git rev-parse --show-object-format` 為 `sha256`），需 Git 2.29 以上；新 clone 會沿用。GitHub 上的 repo 同為 SHA-256。
+- 主分支 `main`，remote `origin` = `https://github.com/Sparxilium-Network/EssentialsI18N.git`。
+
+## CI（GitHub Actions）
+`.github/workflows/build.yml`：
+- 每次 push（任何分支，不含 tag）：JDK 25（Temurin）`mvn -B clean package`，把 Paper、Velocity、API jar 與 `SHA256SUMS` 上傳成 workflow artifact（保留 14 天）。
+- 推到 `main` 時另外發佈 **pre-release**，tag 為 `v<version>-build.<run_number>`，附上同一批 jar。I18NTest 不發佈。
+- 安全：只用 GitHub 自動提供的 `GITHUB_TOKEN`，不需要也不要加入其他 secret。建置 job 只有 `contents: read`，只有發佈 job 有 `contents: write`。第三方 action 釘選 commit SHA（註解標版本），升級時一併更新 SHA。commit 訊息等外部值只經由 `env` 傳入 shell，不直接寫 `${{ }}` 在 `run` 裡。
+- actions/checkout 需 v6.0.3 以上才支援 SHA-256 repo。
 
 ## 測試伺服器（ABMPT）
 | instance | 說明 | game port |

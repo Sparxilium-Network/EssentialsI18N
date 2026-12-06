@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-06 ｜ 基於 commit：`dd7d270`
+> 最後修改：2026-12-06 ｜ 基於 commit：`81e49b8`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。完整範例見 `testplugin/`（I18NTest）。
 
@@ -9,7 +9,7 @@
 <dependency>
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-api</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <scope>provided</scope>
 </dependency>
 ```
