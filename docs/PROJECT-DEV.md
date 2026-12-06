@@ -78,6 +78,8 @@ mvn package
 ## 版本號
 - 格式 `主版本.中版本.小版本`，只寫在 parent `pom.xml`（子模組的 `<parent><version>` 要一起改）；描述檔與 `BuildConstants` 由建置帶入。不加 `-SNAPSHOT`。
 - 主版本只有專案擁有者能改；新功能、新指令、設定或資料表／API 變動升中版本（小版本歸零）；修 bug、文件、重構升小版本。一輪工作只升一次。
+- pom 的版本代表**下一個要發佈的正式版**。CI 的開發版自動加上 `-dev.N`（N = GitHub Actions run_number），依 SemVer：`1.0.0` < `1.0.1-dev.9` < `1.0.1-dev.10` < `1.0.1`，新舊不會混在一起。
+- 正式版發佈（tag `X.Y.Z`）由專案擁有者決定，目前手動進行；發佈後 pom 要升到下一個版本，否則之後的開發版會排在已發佈的正式版之前。
 
 ## Git
 - repo 使用 SHA-256 object format（`git rev-parse --show-object-format` 為 `sha256`），需 Git 2.29 以上；新 clone 會沿用。GitHub 上的 repo 同為 SHA-256。
@@ -86,7 +88,9 @@ mvn package
 ## CI（GitHub Actions）
 `.github/workflows/build.yml`：
 - 每次 push（任何分支，不含 tag）：JDK 25（Temurin）`mvn -B clean package`，把 Paper、Velocity、API jar 與 `SHA256SUMS` 上傳成 workflow artifact（保留 14 天）。
-- 推到 `main` 時另外發佈 **pre-release**，tag 與名稱為 `<version>-YYYY-MM-DD`（台灣時間，例如 `1.0.0-2026-12-06`），附上同一批 jar。同一天再推送時，刪除當天的 pre-release 與 tag 後以新建置重建，所以每個版本每天只有一個；同名的若是正式 release 則不動、workflow 失敗。I18NTest 不發佈。
+- 推到 `main` 時另外發佈 **pre-release**：tag `<version>-dev.<run_number>`（例如 `1.0.0-dev.7`），標題附台灣日期（例如 `1.0.0-dev.7 (2026-12-06)`），附上同一批 jar。pom 版本不是純 `X.Y.Z` 時 workflow 會失敗。I18NTest 不發佈。
+- 發佈後自動刪除較舊的 dev pre-release（連同 tag），只保留 N 最大的 10 個；只比對 `X.Y.Z-dev.N` 格式的 pre-release，正式 release 不會被刪。
+- run_number 依 workflow 計算：**不要改 workflow 檔名**，否則 N 會從 1 重新開始，新版會被當成舊版清掉。
 - 安全：只用 GitHub 自動提供的 `GITHUB_TOKEN`，不需要也不要加入其他 secret。建置 job 只有 `contents: read`，只有發佈 job 有 `contents: write`。第三方 action 釘選 commit SHA（註解標版本），升級時一併更新 SHA。commit 訊息等外部值只經由 `env` 傳入 shell，不直接寫 `${{ }}` 在 `run` 裡。
 - actions/checkout 需 v6.0.3 以上才支援 SHA-256 repo。
 

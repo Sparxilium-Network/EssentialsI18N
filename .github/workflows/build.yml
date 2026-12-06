@@ -1,5 +1,6 @@
 # 每次 push 都建置；推到 main 時另外發佈 pre-release（附 Paper／Velocity／API jar）。
-# pre-release 的 tag 與名稱為「版本-YYYY-MM-DD」（台灣時間），同一天再推送會以新建置取代當天的 pre-release。
+# pre-release 的 tag 為 X.Y.Z-dev.N（X.Y.Z = pom 版本，也就是下一個要發佈的版本；N = run_number），
+# 標題附台灣日期；只保留最新 10 個 dev pre-release。
 # 安全：只用 GitHub 自動提供的 GITHUB_TOKEN，不需要額外 secret；
 # 建置 job 只有讀取權限，只有發佈 job 有 contents: write；第三方 action 皆釘選 commit SHA。
 name: Build
@@ -59,7 +60,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # 同一天的取代（刪除後重建）不可同時進行
+    # 建立與清理 pre-release 不可同時進行
     concurrency:
       group: prerelease
       cancel-in-progress: false
@@ -76,16 +77,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.build.outputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
           # commit 訊息只經由環境變數傳入，不直接展開在指令中，避免指令注入
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          tag="${VERSION}-$(TZ=Asia/Taipei date +%F)"
-          # 同一天已有 pre-release 時以這次建置取代；同名的正式 release 不動，建立時會直接失敗
-          if gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null | grep -qx true; then
-            gh release delete "$tag" --cleanup-tag --yes
+          # pom 的版本必須是純 X.Y.Z（下一個要發佈的版本），dev 後綴由這裡加上
+          if ! printf '%s' "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "::error::pom version '$VERSION' must be X.Y.Z"
+            exit 1
           fi
+          tag="${VERSION}-dev.${RUN_NUMBER}"
+          date="$(TZ=Asia/Taipei date +%F)"
           {
-            echo "Automated pre-release build of \`${GITHUB_SHA}\`."
+            echo "Automated development build of \`${GITHUB_SHA}\` (${date}, Asia/Taipei)."
             echo
             echo '```'
             printf '%s\n' "$COMMIT_MESSAGE" | head -n 1
@@ -96,5 +100,20 @@ jobs:
           gh release create "$tag" dist/* \
             --prerelease \
             --target "$GITHUB_SHA" \
-            --title "$tag" \
+            --title "${tag} (${date})" \
             --notes-file notes.md
+
+      - name: Keep the 10 newest dev pre-releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # 只處理 tag 為 X.Y.Z-dev.N 的 pre-release，依 N 由新到舊排序；正式 release 不會被刪
+          gh release list --limit 200 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease and (.tagName | test("^[0-9]+[.][0-9]+[.][0-9]+-dev[.][0-9]+$"))) | .tagName' \
+            | sort -t . -k 4,4nr \
+            | tail -n +11 \
+            | while read -r old; do
+                echo "Deleting old pre-release $old"
+                gh release delete "$old" --cleanup-tag --yes
+              done

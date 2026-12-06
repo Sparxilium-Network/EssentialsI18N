@@ -6,7 +6,9 @@
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
 
 ## 下載
-每次推送到 `main`，GitHub Actions 會自動建置並發佈 pre-release：到 [Releases](https://github.com/Sparxilium-Network/EssentialsI18N/releases) 下載 Paper／Velocity jar，`SHA256SUMS` 可用來核對檔案。
+到 [Releases](https://github.com/Sparxilium-Network/EssentialsI18N/releases) 下載 Paper／Velocity jar，`SHA256SUMS` 可用來核對檔案。
+- 正式版：`X.Y.Z`，例如 `1.0.0`。
+- 開發版（pre-release）：`X.Y.Z-dev.N`，每次推送到 `main` 自動發佈；`X.Y.Z` 是下一個正式版的版本，`N` 越大越新，例如 `1.0.1-dev.12` 比 `1.0.0` 新、比 `1.0.1` 舊。只保留最新 10 個。
 
 ## 安裝
 | 平台 | jar | 放置位置 |
