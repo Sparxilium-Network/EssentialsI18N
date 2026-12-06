@@ -86,7 +86,7 @@ mvn package
 ## CI（GitHub Actions）
 `.github/workflows/build.yml`：
 - 每次 push（任何分支，不含 tag）：JDK 25（Temurin）`mvn -B clean package`，把 Paper、Velocity、API jar 與 `SHA256SUMS` 上傳成 workflow artifact（保留 14 天）。
-- 推到 `main` 時另外發佈 **pre-release**，tag 為 `v<version>-build.<run_number>`，附上同一批 jar。I18NTest 不發佈。
+- 推到 `main` 時另外發佈 **pre-release**，tag 與名稱為 `<version>-YYYY-MM-DD`（台灣時間，例如 `1.0.0-2026-12-06`），附上同一批 jar。同一天再推送時，刪除當天的 pre-release 與 tag 後以新建置重建，所以每個版本每天只有一個；同名的若是正式 release 則不動、workflow 失敗。I18NTest 不發佈。
 - 安全：只用 GitHub 自動提供的 `GITHUB_TOKEN`，不需要也不要加入其他 secret。建置 job 只有 `contents: read`，只有發佈 job 有 `contents: write`。第三方 action 釘選 commit SHA（註解標版本），升級時一併更新 SHA。commit 訊息等外部值只經由 `env` 傳入 shell，不直接寫 `${{ }}` 在 `run` 裡。
 - actions/checkout 需 v6.0.3 以上才支援 SHA-256 repo。
 
