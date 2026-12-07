@@ -1,0 +1,8 @@
+# /enum-heal 的文本（英文）。key 對應 EnumHeal.Msg。
+heal:
+  self: "<green>You have been healed."
+  # {0} = 被治療的玩家
+  other: "<green>You healed <white>{0}</white>."
+  # {0} = 治療你的人
+  by: "<green><white>{0}</white> healed you."
+  players-only: "<red>Console must name a player: /enum-heal [player]"

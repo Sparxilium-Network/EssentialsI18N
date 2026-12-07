@@ -1,0 +1,82 @@
+package com.sparxilium.i18ntest.json;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.sparxilium.essentialsi18n.api.Arg;
+import com.sparxilium.essentialsi18n.api.EssentialsI18NProvider;
+import com.sparxilium.essentialsi18n.api.Messages;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+/**
+ * {@code /json-heal [玩家]}（JSON 寫法）：補滿血量與飽食度。不加玩家就治療自己。
+ * 治療別人時，執行者與被治療者各自收到自己語言的訊息。
+ *
+ * <ul>
+ *   <li>語言檔：{@code lang/json-heal/<語言>.json}；namespace {@code json-heal}；權限 {@code i18ntest.json.heal}。</li>
+ *   <li>key 直接寫字串，參數用具名的 {@code {player}}、{@code {healer}}。</li>
+ * </ul>
+ * 對照：{@link com.sparxilium.i18ntest.enums.EnumHeal}。
+ */
+public final class JsonHeal {
+    private final Plugin plugin;
+    private final Messages msg;
+
+    /** onEnable 呼叫一次：讀 lang/json-heal/ 的所有 .json。 */
+    public JsonHeal(Plugin plugin) {
+        this.plugin = plugin;
+        this.msg = EssentialsI18NProvider.get().namespace("json-heal")
+            .registerResources(plugin.getClass(), "lang/json-heal");
+    }
+
+    public LiteralCommandNode<CommandSourceStack> command() {
+        return Commands.literal("json-heal")
+            .requires(src -> src.getSender().hasPermission("i18ntest.json.heal"))
+            // /json-heal：治療自己
+            .executes(ctx -> {
+                CommandSender sender = ctx.getSource().getSender();
+                if (!(sender instanceof Player self)) {
+                    msg.send(sender, "heal.players-only");
+                    return 0;
+                }
+                heal(sender, self);
+                return Command.SINGLE_SUCCESS;
+            })
+            // /json-heal <玩家>：治療別人
+            .then(Commands.argument("target", ArgumentTypes.player()).executes(ctx -> {
+                Player target = ctx.getArgument("target", PlayerSelectorArgumentResolver.class)
+                    .resolve(ctx.getSource()).getFirst();
+                heal(ctx.getSource().getSender(), target);
+                return Command.SINGLE_SUCCESS;
+            }))
+            .build();
+    }
+
+    private void heal(CommandSender healer, Player target) {
+        // Folia：修改玩家狀態要在該玩家所在區域的執行緒，所以交給玩家自己的排程器；訊息在治療完成後才送
+        target.getScheduler().run(plugin, task -> {
+            var maxHealth = target.getAttribute(Attribute.MAX_HEALTH);
+            target.setHealth(maxHealth != null ? maxHealth.getValue() : 20);
+            target.setFoodLevel(20);
+            target.setSaturation(20);
+            target.setFireTicks(0);
+
+            if (healer == target) {
+                // "heal.self": "You have been healed."
+                msg.send(target, "heal.self");
+            } else {
+                // 兩個人可能用不同語言：各自用自己的語言
+                // "heal.other": "You healed {player}."（給執行者）
+                msg.send(healer, "heal.other", Arg.of("player", target.getName()));
+                // "heal.by": "{healer} healed you."（給被治療者）
+                msg.send(target, "heal.by", Arg.of("healer", healer.getName()));
+            }
+        }, null);
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "heal.self": "<green>You have been healed.",
+  "heal.other": "<green>You healed <white>{player}</white>.",
+  "heal.by": "<green><white>{healer}</white> healed you.",
+  "heal.players-only": "<red>Console must name a player: /json-heal [player]"
+}

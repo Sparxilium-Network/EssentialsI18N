@@ -19,12 +19,46 @@ dependencies:
       # 讓本插件看得到 EssentialsI18N 的類別（API 在它的 jar 裡；本插件編譯時用 provided，不打包 API）
       join-classpath: true
 
-# 兩個範例各自一個權限，可以分開開放。
-# default: false：預設沒有人有，連 OP 也要另外給（例如 LuckPerms：lp user <名稱> permission set i18ntest.menu true）
+# 每個指令一個權限，都是 default: false（預設沒有人有，連 OP 也要另外給）。
+# i18ntest.json／i18ntest.enum 一次給同一種寫法的全部指令，例如 LuckPerms：lp user <名稱> permission set i18ntest.json true
 permissions:
-  i18ntest.killplayer:
-    description: Allows /json-killplayer
+  i18ntest.json:
+    description: Allows all JSON example commands
     default: false
-  i18ntest.menu:
+    children:
+      i18ntest.json.kill: true
+      i18ntest.json.heal: true
+      i18ntest.json.ping: true
+      i18ntest.json.menu: true
+  i18ntest.enum:
+    description: Allows all enum example commands
+    default: false
+    children:
+      i18ntest.enum.kill: true
+      i18ntest.enum.heal: true
+      i18ntest.enum.ping: true
+      i18ntest.enum.menu: true
+  i18ntest.json.kill:
+    description: Allows /json-kill
+    default: false
+  i18ntest.json.heal:
+    description: Allows /json-heal
+    default: false
+  i18ntest.json.ping:
+    description: Allows /json-ping
+    default: false
+  i18ntest.json.menu:
+    description: Allows /json-menu
+    default: false
+  i18ntest.enum.kill:
+    description: Allows /enum-kill
+    default: false
+  i18ntest.enum.heal:
+    description: Allows /enum-heal
+    default: false
+  i18ntest.enum.ping:
+    description: Allows /enum-ping
+    default: false
+  i18ntest.enum.menu:
     description: Allows /enum-menu
     default: false

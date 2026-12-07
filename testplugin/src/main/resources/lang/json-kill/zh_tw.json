@@ -1,0 +1,4 @@
+{
+  "kill.done": "<gray>你殺死了 <white>{player}</white>。",
+  "kill.broadcast": "<red>{victim}</red> <gray>被</gray> <gold>{killer}</gold> <gray>制裁了</gray>"
+}

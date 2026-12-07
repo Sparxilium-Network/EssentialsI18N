@@ -1,0 +1,4 @@
+{
+  "kill.done": "<gray>You killed <white>{player}</white>.",
+  "kill.broadcast": "<red>{victim}</red> <gray>was struck down by</gray> <gold>{killer}</gold>"
+}

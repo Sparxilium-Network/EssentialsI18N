@@ -1,0 +1,18 @@
+{
+  "title": "<dark_aqua><bold>Server Menu (JSON)",
+  "button.spawn.name": "<aqua>Spawn",
+  "button.spawn.lore": "<gray>Teleport to the world spawn",
+  "button.heal.name": "<green>Heal",
+  "button.heal.lore": "<gray>Restore health and hunger",
+  "button.ping.name": "<yellow>Ping",
+  "button.ping.lore": "<gray>Current: <white>{ping} ms</white>",
+  "button.language.name": "<gold>Language",
+  "button.language.lore": "<gray>Current: <white>{locale}</white>",
+  "button.close.name": "<red>Close",
+  "button.close.lore": "<gray>Close this menu",
+  "feedback.teleported": "<aqua>Teleported to spawn.",
+  "feedback.healed": "<green>You have been healed.",
+  "feedback.ping": "<yellow>Your ping is <white>{ping} ms</white>.",
+  "feedback.language": "<gold>Your language is <white>{locale}</white>. Use <yellow>/lang</yellow> to change it.",
+  "feedback.players-only": "<red>Only players can open the menu."
+}

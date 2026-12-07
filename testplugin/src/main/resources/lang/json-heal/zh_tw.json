@@ -1,0 +1,6 @@
+{
+  "heal.self": "<green>已補滿血量與飽食度。",
+  "heal.other": "<green>你治療了 <white>{player}</white>。",
+  "heal.by": "<green><white>{healer}</white> 治療了你。",
+  "heal.players-only": "<red>console 必須指定玩家：/json-heal [玩家]"
+}

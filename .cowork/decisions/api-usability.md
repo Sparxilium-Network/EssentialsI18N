@@ -205,3 +205,20 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
   - Tw bot `/enum-menu` → 標題「伺服器選單」、四個中文按鈕、說明「目前：zh_tw」；En bot 為英文版、「Current: en_us」。
     點治療、回到出生點、語言、關閉皆有對應語言的回饋，物品無法被拿走。
   - bot 權限改為 `i18ntest.killplayer`、`i18ntest.menu`，舊的 `i18ntest.json/.enum/.typed` 已 unset。
+
+## 每個功能兩種寫法、每個指令一個檔案（2026-12-08）
+使用者要求：「多做幾個範例，兩個要完全分開，讓其他人一眼就能看到兩個不同，同一種功能同時給兩種寫法（json-kill、enum-kill 這類）」，
+以及「單條指令也要分開，一次只能看到一個指令的程式碼，不共用」。
+- 取代上一節的 killfeed／servermenu（可從 commit `2cc2dfe` 取回）。每個指令一個檔案，自帶語言檔資料夾、namespace、權限；
+  enum 寫法的 `Msg` enum（與選單的 `Button` enum）寫成該檔案內的 private 巢狀 enum，不共用。
+| 功能 | JSON（`json/`、`lang/json-xxx/*.json`、具名 `{player}`） | enum（`enums/`、`lang/enum-xxx/*.yml`、位置 `{0}`） |
+|------|------|------|
+| 殺死玩家＋各自語言的死亡公告（只換掉自己指令造成的死亡） | `/json-kill <玩家>` `JsonKill.java` | `/enum-kill <玩家>` `EnumKill.java` |
+| 治療自己或別人（雙方各自語言） | `/json-heal [玩家]` `JsonHeal.java` | `/enum-heal [玩家]` `EnumHeal.java` |
+| 延遲，依高低選不同文本 | `/json-ping [玩家]`：字串組 key `"ping." + quality` | `/enum-ping [玩家]`：`Msg.GOOD/OK/BAD` 常數 |
+| 箱子選單（回出生點、治療、延遲、語言、關閉） | `/json-menu`：`record Button` 列表＋字串組 key | `/enum-menu`：`Button` enum 常數各自實作 click |
+- namespace 與指令同名（`json-kill`…）。權限 `i18ntest.json.kill`… 共 8 個，`i18ntest.json`／`i18ntest.enum` 為父權限，皆 `default: false`。
+- 驗證（essentialsi18n-b）：啟動 0 error、無 deprecation 警告。En bot 執行 json/enum-kill、json/enum-heal Tw → En 收到英文、
+  Tw 收到「EI18N_Tw 被 EI18N_En 制裁了」「EI18N_En 治療了你。」；Tw 的 json-ping／enum-ping 為中文（良好）；
+  兩個選單中英文標題（含「（JSON）」「（enum）」）、按鈕、說明參數（延遲、語言）與點擊回饋皆正確；日誌無 I18NTest 警告。
+  bot 權限改為 `i18ntest.json`、`i18ntest.enum`（舊的 killplayer、menu 已 unset）。

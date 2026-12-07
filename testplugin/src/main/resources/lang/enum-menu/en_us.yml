@@ -1,26 +1,26 @@
-# /enum-menu 伺服器選單的預設文本（英文），namespace i18ntest-servermenu。
-# key 對應 Msg.java 的常數；{0} 依程式傳入的順序代入。
-# 伺服器預設語言是 en_us 時，其他語言缺少的 key 會回退到這裡，所以這個檔案要最完整。
-
-menu:
-  title: "<dark_aqua><bold>Server Menu"
+# /enum-menu 的文本（英文）。key 對應 EnumMenu.Msg；{0} 依程式傳入的順序代入。
+title: "<dark_purple><bold>Server Menu (enum)"
+button:
   spawn:
     name: "<aqua>Spawn"
     lore: "<gray>Teleport to the world spawn"
   heal:
     name: "<green>Heal"
     lore: "<gray>Restore health and hunger"
+  ping:
+    name: "<yellow>Ping"
+    # {0} = 目前延遲
+    lore: "<gray>Current: <white>{0} ms</white>"
   language:
     name: "<gold>Language"
-    # {0} = 目前語言，例如 en_us
+    # {0} = 目前語言
     lore: "<gray>Current: <white>{0}</white>"
   close:
     name: "<red>Close"
     lore: "<gray>Close this menu"
-
 feedback:
   teleported: "<aqua>Teleported to spawn."
   healed: "<green>You have been healed."
-  # {0} = 目前語言
+  ping: "<yellow>Your ping is <white>{0} ms</white>."
   language: "<gold>Your language is <white>{0}</white>. Use <yellow>/lang</yellow> to change it."
   players-only: "<red>Only players can open the menu."

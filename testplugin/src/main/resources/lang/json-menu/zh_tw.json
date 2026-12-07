@@ -1,0 +1,18 @@
+{
+  "title": "<dark_aqua><bold>伺服器選單（JSON）",
+  "button.spawn.name": "<aqua>回到出生點",
+  "button.spawn.lore": "<gray>傳送到世界出生點",
+  "button.heal.name": "<green>治療",
+  "button.heal.lore": "<gray>補滿血量與飽食度",
+  "button.ping.name": "<yellow>延遲",
+  "button.ping.lore": "<gray>目前：<white>{ping} 毫秒</white>",
+  "button.language.name": "<gold>語言",
+  "button.language.lore": "<gray>目前：<white>{locale}</white>",
+  "button.close.name": "<red>關閉",
+  "button.close.lore": "<gray>關閉這個選單",
+  "feedback.teleported": "<aqua>已傳送到出生點。",
+  "feedback.healed": "<green>已補滿血量與飽食度。",
+  "feedback.ping": "<yellow>你目前的延遲是 <white>{ping} 毫秒</white>。",
+  "feedback.language": "<gold>你目前的語言是 <white>{locale}</white>，可用 <yellow>/lang</yellow> 更改。",
+  "feedback.players-only": "<red>只有玩家可以開啟選單。"
+}

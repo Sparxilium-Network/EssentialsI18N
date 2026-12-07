@@ -1,0 +1,6 @@
+{
+  "ping.good": "<white>{player}</white><gray> 的延遲：<green>{ping} 毫秒</green>（良好）",
+  "ping.ok": "<white>{player}</white><gray> 的延遲：<yellow>{ping} 毫秒</yellow>（普通）",
+  "ping.bad": "<white>{player}</white><gray> 的延遲：<red>{ping} 毫秒</red>（延遲偏高）",
+  "ping.players-only": "<red>console 必須指定玩家：/json-ping [玩家]"
+}

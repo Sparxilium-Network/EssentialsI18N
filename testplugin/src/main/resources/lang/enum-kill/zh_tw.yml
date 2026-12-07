@@ -1,0 +1,4 @@
+# /enum-kill 的文本（繁體中文）。編號要對應同一個參數：{0} 永遠是兇手、{1} 永遠是被殺的玩家。
+kill:
+  done: "<gray>你殺死了 <white>{0}</white>。"
+  broadcast: "<red>{1}</red> <gray>被</gray> <gold>{0}</gold> <gray>制裁了</gray>"

@@ -1,0 +1,6 @@
+# /enum-ping 的文本（英文）。key 對應 EnumPing.Msg；{0} = 玩家、{1} = 毫秒。
+ping:
+  good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"
+  ok: "<white>{0}</white><gray>: <yellow>{1} ms</yellow> (fair)"
+  bad: "<white>{0}</white><gray>: <red>{1} ms</red> (laggy)"
+  players-only: "<red>Console must name a player: /enum-ping [player]"

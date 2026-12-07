@@ -1,0 +1,6 @@
+# /enum-kill 的文本（英文）。key 對應 EnumKill.Msg；{0} {1} 依程式傳入的順序代入。
+kill:
+  # {0} = 被殺的玩家
+  done: "<gray>You killed <white>{0}</white>."
+  # {0} = 兇手、{1} = 被殺的玩家
+  broadcast: "<red>{1}</red> <gray>was struck down by</gray> <gold>{0}</gold>"

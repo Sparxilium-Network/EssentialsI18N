@@ -1,0 +1,6 @@
+# /enum-ping 的文本（繁體中文）。{0} = 玩家、{1} = 毫秒。
+ping:
+  good: "<white>{0}</white><gray> 的延遲：<green>{1} 毫秒</green>（良好）"
+  ok: "<white>{0}</white><gray> 的延遲：<yellow>{1} 毫秒</yellow>（普通）"
+  bad: "<white>{0}</white><gray> 的延遲：<red>{1} 毫秒</red>（延遲偏高）"
+  players-only: "<red>console 必須指定玩家：/enum-ping [玩家]"

@@ -1,0 +1,6 @@
+{
+  "ping.good": "<white>{player}</white><gray>: <green>{ping} ms</green> (good)",
+  "ping.ok": "<white>{player}</white><gray>: <yellow>{ping} ms</yellow> (fair)",
+  "ping.bad": "<white>{player}</white><gray>: <red>{ping} ms</red> (laggy)",
+  "ping.players-only": "<red>Console must name a player: /json-ping [player]"
+}
