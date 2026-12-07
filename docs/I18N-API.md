@@ -1,8 +1,8 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-07 ｜ 基於 commit：`97f86e1`
+> 最後修改：2026-12-08 ｜ 基於 commit：`d3c714d`
 
-其他插件透過 EssentialsI18N 取得玩家語言的文本。完整範例見 `testplugin/`（I18NTest）。
+其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugin/`，I18NTest）。
 
 ## 1. 加入相依
 API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
@@ -165,3 +165,46 @@ for (Player viewer : Bukkit.getOnlinePlayers()) {
 
 ## 4. 選用相依
 EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取得 `Optional<I18n>`，沒有時自行回退。
+
+## 5. 範例插件（I18NTest）
+`testplugin/` 示範兩種寫法，同一個功能各寫一次，每個指令一個檔案、彼此不共用，方便並排比較。
+程式在 `testplugin/src/main/java/com/sparxilium/i18ntest/`，註釋與 javadoc 皆為中英雙語。
+
+| 功能 | JSON 寫法（`json/`） | enum 寫法（`enums/`） |
+|------|------|------|
+| 殺死玩家，每位玩家收到自己語言的死亡公告 | `/json-kill <玩家>` `JsonKill.java` | `/enum-kill <玩家>` `EnumKill.java` |
+| 治療自己或別人，雙方各自語言 | `/json-heal [玩家]` `JsonHeal.java` | `/enum-heal [玩家]` `EnumHeal.java` |
+| 顯示延遲，依高低選不同文本 | `/json-ping [玩家]` `JsonPing.java` | `/enum-ping [玩家]` `EnumPing.java` |
+| 箱子選單：標題、按鈕、說明依玩家語言 | `/json-menu` `JsonMenu.java` | `/enum-menu` `EnumMenu.java` |
+
+| | JSON 寫法 | enum 寫法 |
+|------|------|------|
+| 語言檔 | `lang/json-xxx/<語言>.json` | `lang/enum-xxx/<語言>.yml` |
+| key | 呼叫處直接寫字串 | 列在 `enum`，打錯會編譯失敗，開服時檢查語言檔有沒有漏寫 |
+| 參數 | 具名 `{player}`＋`Arg.of(...)`，翻譯可自由調換順序 | 位置 `{0}`、`{1}` |
+| 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 |
+
+以 ping 為例，兩種寫法的差別只在 key 與參數怎麼寫：
+```java
+// JSON 寫法（json/JsonPing.java）
+String quality = ping < 80 ? "good" : ping < 200 ? "ok" : "bad";
+msg.send(viewer, "ping." + quality, Arg.of("player", target.getName()), Arg.of("ping", ping));
+```
+```java
+// enum 寫法（enums/EnumPing.java）
+private enum Msg {
+    GOOD("ping.good"), OK("ping.ok"), BAD("ping.bad");
+    // init(Messages)：檢查每個 key 在預設語言都有文本；send(Audience, Object...)：轉呼叫 messages.send
+}
+Msg quality = ping < 80 ? Msg.GOOD : ping < 200 ? Msg.OK : Msg.BAD;
+quality.send(viewer, target.getName(), ping);
+```
+```json
+{ "ping.good": "<white>{player}</white><gray>: <green>{ping} ms</green> (good)" }
+```
+```yaml
+ping:
+  good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"
+```
+- 權限：`i18ntest.json.<功能>`、`i18ntest.enum.<功能>`，或父權限 `i18ntest.json`、`i18ntest.enum`；全部預設不給（OP 也沒有）。
+- I18NTest 只用來參考，不隨正式版發佈。

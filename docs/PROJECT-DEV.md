@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-07 ｜ 基於 commit：`97f86e1`
+> 最後修改：2026-12-08 ｜ 基於 commit：`d3c714d`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -28,7 +28,7 @@ mvn package
 | `common` | 與平台無關的實作：`I18nService`（快取與查找）、`storage/SqlStorage`、`PluginConfig`、`command/CommandLogic`、`BuiltinTexts`。不得引用任何平台 API |
 | `paper` | Folia／Paper 進入點 `EssentialsI18NPaper`：建立 Brigadier 指令樹、登入事件 |
 | `velocity` | Velocity 進入點 `EssentialsI18NVelocity`：同上；`velocity-plugin.json` 由 `@Plugin` 產生 |
-| `testplugin` | 示範其他插件如何使用 API |
+| `testplugin` | 範例插件 I18NTest：每個功能各有 JSON 與 enum 兩種寫法（見下方「範例插件」） |
 
 ## I18N 架構
 - **啟動**（`Bootstrap.start`）：讀 `config.yml` → 開啟儲存（SQLite 或 MySQL）→ 一次載入文本與玩家語言到記憶體 → 註冊內建文本 → `EssentialsI18NProvider.register`。
@@ -43,6 +43,17 @@ mvn package
 - 儲存開啟失敗時以 memory-only 模式繼續運作並記錄錯誤。
 - **給插件用的便利層**：`I18n.namespace(ns)` 回傳 `Messages`（`NamespacedMessages`，只是帶入 namespace 轉呼叫）。`Audience` 版本的方法寫成 API 的 default method：以 `Identity.UUID` pointer 判斷玩家（Paper `Player`、Velocity `ConnectedPlayer` 都有；console 沒有 → 預設語言），`send` 用 `forEachAudience` 拆開群組。
 - **語言檔**：`LangResources` 直接開啟 anchor 類別所在的 jar（`CodeSource`）列出並讀取 `<dir>/<locale>.yml` 或 `.json`（同一語言兩者並存會報錯），不經 ClassLoader（避免 `join-classpath` 時讀到其他插件的同名檔）。`YamlTexts` 用 `SafeConstructor`、禁止重複 key、別名上限 10。`JsonTexts` 用 Gson `JsonReader`（STRICT）、禁止重複 key、深度上限 32；兩者共用 `YamlTexts.flatten`。Gson 由 Paper／Velocity 提供（provided，不 shade）。
+
+## 範例插件（I18NTest）
+- 使用者看到的說明在 `docs/I18N-API.md` 第 5 節；決策與演變在 `.cowork/decisions/testplugin-examples.md`。
+- 結構：`json/JsonXxx.java` 與 `enums/EnumXxx.java` 成對（kill、heal、ping、menu），每個指令一個檔案，自帶
+  語言檔資料夾 `lang/<指令名>/`、同名 namespace、權限 `i18ntest.<json|enum>.<功能>`，**彼此不共用任何類別**；
+  enum 寫法的 `Msg`（與選單的 `Button`）是檔案內的 private 巢狀 enum。主類別 `I18nTestPlugin` 只建立物件、註冊事件與指令。
+- 新增範例時：兩種寫法各加一個檔案與語言檔資料夾，在 `paper-plugin.yml` 加兩個 `default: false` 權限並掛到父權限，
+  在主類別註冊。
+- 註釋慣例：所有 javadoc（含 `@param`／`@return`）與 `//`、`#` 註解都寫英文＋繁體中文；JSON 語言檔不能寫註解。
+  javadoc 需通過 doclint=all。
+- 只在測試伺服器部署，不發佈到 Releases 或 Maven。
 
 ## 儲存
 - `storage.type`：`sqlite`（預設，`<資料夾>/data.db`，WAL 模式、單一連線）或 `mysql`。兩者共用 `SqlStorage`，差異集中在 `Dialect`（建表與 upsert 語法）。
