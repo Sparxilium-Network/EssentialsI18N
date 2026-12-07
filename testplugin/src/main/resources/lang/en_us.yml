@@ -1,6 +1,14 @@
-# I18NTest 預設文本（英文，也是缺少翻譯時的回退語言）。格式：MiniMessage，{0} {1}… 為參數。
+# I18NTest 預設文本（英文）。
+# 檔名 en_us.yml 就是語言代碼；registerResources(getClass(), "lang") 會自動找到 lang/ 底下所有這種檔案。
+# 伺服器預設語言是 en_us 時，其他語言缺少的 key 會回退到這裡，所以這個檔案要最完整。
+# 格式：MiniMessage（<gold>、<bold>…），{0} {1}… 依序代入程式傳入的參數。
+
+# 程式：msg.send(sender, "hello", sender.getName()) → {0} = 玩家名稱
 hello: "<gold>Hello world, <white>{0}</white>!"
-# 巢狀寫法會接成 menu.title、menu.footer
+
+# 巢狀寫法：EssentialsI18N 會把它接成 menu.title、menu.footer 兩個 key
 menu:
+  # 程式：msg.send(sender, "menu.title")
   title: "<gold><bold>Test menu"
+  # 程式：msg.send(sender, "menu.footer", 1, 3) → {0} = 1、{1} = 3
   footer: "<gray>Page {0} of {1}"

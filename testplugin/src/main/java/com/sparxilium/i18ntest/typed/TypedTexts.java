@@ -9,7 +9,9 @@ import java.util.List;
  * {@link #init(Messages, Class)} 時檢查每個 key 在預設語言都有文本。
  */
 public final class TypedTexts {
+    // 每呼叫一次 args0/args1/args2 就記下一個 key，給 init 檢查用
     private static final List<String> KEYS = new ArrayList<>();
+    // 所有訊息常數共用的 Messages；volatile 理由同 Msg（跨執行緒讀取）
     private static volatile Messages messages;
 
     private TypedTexts() {
@@ -20,11 +22,15 @@ public final class TypedTexts {
      *               所以這裡先強制載入，才能檢查到所有 key。
      */
     public static void init(Messages m, Class<?> holder) {
+        // Class.forName(…, true, …)：第二個參數 true 表示「載入並初始化」。
+        // 初始化 TestMessage 時會執行 HELLO = args1("hello") 等每一行，KEYS 才會被填滿。
+        // 如果省略這一步，KEYS 是空的，下面的檢查什麼都不會檢查就直接通過。
         try {
             Class.forName(holder.getName(), true, holder.getClassLoader());
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
         }
+        // 檢查每個 key 在預設語言都有文本（理由同 Msg.init）
         String def = m.i18n().defaultLocale();
         for (String key : KEYS) {
             if (m.raw(def, key).isEmpty()) {
@@ -34,11 +40,14 @@ public final class TypedTexts {
         messages = m;
     }
 
+    // 建立沒有參數的訊息。回傳的 lambda 就是 Args0.build 的實作：依收件人的語言取文本
     static Args0 args0(String key) {
         KEYS.add(key);
+        // 這個 lambda 現在不會執行，要等到有人呼叫 build/send 時才執行；那時 messages 已由 init 設定
         return to -> messages.component(to, key);
     }
 
+    // <A0>：型別由宣告處決定。TestMessage 寫 Args1<String> HELLO = args1("hello")，A0 就是 String
     static <A0> Args1<A0> args1(String key) {
         KEYS.add(key);
         return (to, a0) -> messages.component(to, key, a0);

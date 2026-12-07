@@ -1,18 +1,26 @@
+# Paper 插件描述檔（paper-plugin.yml，Paper 專用格式；傳統 Bukkit 插件用 plugin.yml）
 name: I18NTest
+# 下面的版本是 Maven 變數，建置時替換成 pom 的版本（testplugin/pom.xml 只對這個檔案開 filtering）
 version: '${project.version}'
+# 插件主類別：Paper 啟用時呼叫它的 onEnable()
 main: com.sparxilium.i18ntest.I18nTestPlugin
 description: Test plugin for the EssentialsI18N API
 api-version: '26.2'
+# 宣告支援 Folia（多執行緒區域伺服器）；沒有這行 Folia 會拒絕載入
 folia-supported: true
 
 dependencies:
   server:
     EssentialsI18N:
+      # 讓 EssentialsI18N 先載入、先啟用，onEnable 時 EssentialsI18NProvider.get() 才拿得到服務
       load: BEFORE
+      # 沒有 EssentialsI18N 時本插件不啟用
       required: true
+      # 讓本插件看得到 EssentialsI18N 的類別（API 在它的 jar 裡；本插件編譯時用 provided，不打包 API）
       join-classpath: true
 
 permissions:
   i18ntest.use:
-    description: Allows /i18ntest
+    description: Allows /i18ntest, /i18nenum and /i18ntyped
+    # false：預設沒有人有，連 OP 也要另外給（例如 LuckPerms：lp user <名稱> permission set i18ntest.use true）
     default: false
