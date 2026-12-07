@@ -1,15 +1,6 @@
 # I18NTest 預設文本（英文，也是缺少翻譯時的回退語言）。格式：MiniMessage，{0} {1}… 為參數。
-welcome: "<gold>Welcome to the I18N test, {0}!"
-only-english: "<gray>This text only exists in English."
-echo: "<yellow>You said: <white>{0}"
-broadcast: "<aqua>[I18NTest] <white>{0}</white> sent a broadcast; you see it in English."
+hello: "<gold>Hello world, <white>{0}</white>!"
 # 巢狀寫法會接成 menu.title、menu.footer
 menu:
   title: "<gold><bold>Test menu"
   footer: "<gray>Page {0} of {1}"
-# 清單會以換行接成一段文本
-help:
-  - "<gold>/i18ntest</gold> <gray>- welcome message"
-  - "<gold>/i18ntest echo [text]</gold> <gray>- echo your text"
-  - "<gold>/i18ntest menu</gold> <gray>- nested keys with two arguments"
-  - "<gold>/i18ntest broadcast</gold> <gray>- everyone sees it in their own language"

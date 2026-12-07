@@ -12,14 +12,12 @@ import net.kyori.adventure.text.JoinConfiguration;
  * 參數個數與型別由編譯器檢查，不用反射。文本仍放在語言檔，這裡只宣告 key 與參數型別。
  *
  * <pre>{@code
- * TestMessage.MENU_FOOTER.send(sender, 1, 3);     // 參數必須是 (Integer, Integer)
- * TestMessage.WELCOME.send(sender, "Steve");      // 傳錯型別或個數會編譯失敗
+ * TestMessage.HELLO.send(sender, "Steve");   // 參數必須是 String
+ * TestMessage.MENU.send(sender, 1, 3);       // 參數必須是 (Integer, Integer)，傳錯型別或個數會編譯失敗
  * }</pre>
  */
 public interface TestMessage {
-    Args1<String> WELCOME = args1("welcome");
-    Args1<String> ECHO = args1("echo");
-    Args1<String> BROADCAST = args1("broadcast");
+    Args1<String> HELLO = args1("hello");
     Args0 MENU_TITLE = args0("menu.title");
     Args2<Integer, Integer> MENU_FOOTER = args2("menu.footer");
 

@@ -1,12 +1,5 @@
-# I18NTest 預設文本（繁體中文）。沒有翻譯的 key（例如 only-english）會回退到伺服器預設語言。
-welcome: "<gold>歡迎參加 I18N 測試，{0}！"
-echo: "<yellow>你說：<white>{0}"
-broadcast: "<aqua>[I18NTest] <white>{0}</white> 發送了廣播，你看到的是繁體中文。"
+# I18NTest 預設文本（繁體中文）。
+hello: "<gold>哈囉世界，<white>{0}</white>！"
 menu:
   title: "<gold><bold>測試選單"
   footer: "<gray>第 {0} 頁，共 {1} 頁"
-help:
-  - "<gold>/i18ntest</gold> <gray>- 歡迎訊息"
-  - "<gold>/i18ntest echo [文字]</gold> <gray>- 重複你輸入的文字"
-  - "<gold>/i18ntest menu</gold> <gray>- 巢狀 key 與兩個參數"
-  - "<gold>/i18ntest broadcast</gold> <gray>- 每個人都看到自己語言的版本"

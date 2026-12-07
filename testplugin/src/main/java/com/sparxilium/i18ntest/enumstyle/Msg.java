@@ -9,9 +9,7 @@ import net.kyori.adventure.text.Component;
  * {@link #init(Messages)} 會檢查每個 key 在預設語言都有文本，語言檔漏寫時啟動就失敗。
  */
 public enum Msg {
-    WELCOME("welcome"),
-    ECHO("echo"),
-    BROADCAST("broadcast"),
+    HELLO("hello"),
     MENU_TITLE("menu.title"),
     MENU_FOOTER("menu.footer");
 

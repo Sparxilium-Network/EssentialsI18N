@@ -39,6 +39,9 @@ B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 
 
 2026-12-07 使用者決定「只留下 A、B、LuckPerms 三種給我參考，其他先移除」：C（`/i18nfluent`）與 D（`/i18ninterface`）已從 I18NTest 刪除，
 程式可從 commit `7a575fe` 取回；下面保留它們的說明供比較。目前 I18NTest 有 `/i18ntest`（A）、`/i18nenum`（B）、`/i18ntyped`（F）。
+同日使用者要求「指令都先做成只有 hello world <player>，還有一 menu 方便參考」：三個指令都只剩
+無參數（`hello`：「Hello world, 玩家!」）與 `menu`（`menu.title` + `menu.footer` 兩個參數）；語言檔只剩這三個 key。
+先前的 help、echo、broadcast、`<key>`、only-english 等測試項目已移除（實測紀錄仍保留在下方）。
 
 ### B：enum 列出 key
 ```java
@@ -152,5 +155,7 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
   `broadcast` 兩個 bot 各自語言；啟動 0 error；其他三種寫法照常可用。
 - 移除 C、D 後（2026-12-07）：啟動 0 error；zh_tw bot 執行 `/i18ntest menu`、`/i18nenum menu`、`/i18ntyped menu` 都正確，
   `/i18nfluent`、`/i18ninterface` 回應 Unknown command。
+- 精簡為 hello／menu 後（2026-12-07）：`plugin_deploy restart` 載入成功、0 error；zh_tw bot 執行三個指令的無參數與 `menu` 都顯示
+  「哈囉世界，EI18N_Tw！」與「測試選單／第 1 頁，共 3 頁」。
 - **未驗證**：Velocity 端沒有使用 API 的測試插件，`Audience` 判斷只以 bytecode 確認 `Identity.UUID` pointer 存在。
 - 測試後已移除 bot、停止兩個 instance；bot 的 LuckPerms 權限（`i18ntest.use`、`essentialsi18n.lang`）留在測試 DB。

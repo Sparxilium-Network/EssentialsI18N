@@ -1,8 +1,6 @@
 package com.sparxilium.i18ntest;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.sparxilium.essentialsi18n.api.EssentialsI18NProvider;
 import com.sparxilium.essentialsi18n.api.Messages;
@@ -14,25 +12,19 @@ import com.sparxilium.i18ntest.typed.TypedTexts;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import net.kyori.adventure.audience.Audience;
-import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * 示範與測試：其他插件如何透過 EssentialsI18N 的 API 註冊並取得多語系文本。
+ * 示範：其他插件如何透過 EssentialsI18N 的 API 註冊並送出多語系文本。
  * 文本放在 jar 內的 {@code lang/<語言代碼>.yml}。
  *
+ * <p>同樣的功能以三種寫法提供，方便比較：
  * <ul>
- *   <li>{@code /i18ntest} — 以自己的語言顯示 welcome</li>
- *   <li>{@code /i18ntest help} — 多行文本（YAML 清單）</li>
- *   <li>{@code /i18ntest menu} — 巢狀 key（menu.title、menu.footer）與兩個參數</li>
- *   <li>{@code /i18ntest echo <文字>} — 把玩家輸入當參數代入，測試不會被解析成格式標籤</li>
- *   <li>{@code /i18ntest broadcast} — 送給全伺服器，每個人看到自己語言的版本</li>
- *   <li>{@code /i18ntest <key>} — 顯示任一 key（例如只有英文的 only-english，測試回退到預設語言）</li>
+ *   <li>{@code /i18ntest}（方案 A，{@link Messages} 加字串 key）</li>
+ *   <li>{@code /i18nenum}（方案 B，enum 列出 key）</li>
+ *   <li>{@code /i18ntyped}（方案 F，LuckPerms 風格的型別化常數）</li>
  * </ul>
- *
- * <p>同樣的功能另以兩種寫法提供，方便比較（子指令都是 menu、echo、broadcast）：
- * {@code /i18nenum}（方案 B，enum 列出 key）、{@code /i18ntyped}（方案 F，LuckPerms 風格的型別化常數）。
+ * 每個指令不加參數時顯示「Hello world, 玩家名稱!」，加 {@code menu} 顯示選單標題與頁尾（巢狀 key、兩個參數）。
  */
 public final class I18nTestPlugin extends JavaPlugin {
     private Messages msg;
@@ -40,50 +32,32 @@ public final class I18nTestPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         msg = EssentialsI18NProvider.get().namespace("i18ntest").registerResources(getClass(), "lang");
-        getSLF4JLogger().info("Registered i18ntest texts via EssentialsI18N API");
-
         Msg.init(msg);                           // 方案 B
         TypedTexts.init(msg, TestMessage.class); // 方案 F
+        getSLF4JLogger().info("Registered i18ntest texts via EssentialsI18N API");
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(command(), "Test EssentialsI18N API");
-            event.registrar().register(EnumStyleCommand.create(getServer()), "I18N API style B: enum keys");
-            event.registrar().register(TypedStyleCommand.create(getServer()), "I18N API style F: typed constants");
+            event.registrar().register(command(), "I18N API style A: Messages");
+            event.registrar().register(EnumStyleCommand.create(), "I18N API style B: enum keys");
+            event.registrar().register(TypedStyleCommand.create(), "I18N API style F: typed constants");
         });
     }
 
+    /** 方案 A：{@code msg.send(sender, "key", 參數…)}。 */
     private LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("i18ntest")
             .requires(src -> src.getSender().hasPermission("i18ntest.use"))
-            .executes(ctx -> reply(ctx, "welcome", sender(ctx).getName()))
-            .then(Commands.literal("help")
-                .executes(ctx -> reply(ctx, "help")))
-            .then(Commands.literal("menu")
-                .executes(ctx -> {
-                    msg.send(sender(ctx), "menu.title");
-                    return reply(ctx, "menu.footer", 1, 3);
-                }))
-            .then(Commands.literal("echo")
-                .then(Commands.argument("text", StringArgumentType.greedyString())
-                    .executes(ctx -> reply(ctx, "echo", StringArgumentType.getString(ctx, "text")))))
-            .then(Commands.literal("broadcast")
-                .executes(ctx -> send(getServer(), "broadcast", sender(ctx).getName())))
-            .then(Commands.argument("key", StringArgumentType.word())
-                .executes(ctx -> reply(ctx, StringArgumentType.getString(ctx, "key"), sender(ctx).getName())))
+            .executes(ctx -> {
+                var sender = ctx.getSource().getSender();
+                msg.send(sender, "hello", sender.getName());
+                return Command.SINGLE_SUCCESS;
+            })
+            .then(Commands.literal("menu").executes(ctx -> {
+                var sender = ctx.getSource().getSender();
+                msg.send(sender, "menu.title");
+                msg.send(sender, "menu.footer", 1, 3);
+                return Command.SINGLE_SUCCESS;
+            }))
             .build();
-    }
-
-    private static CommandSender sender(CommandContext<CommandSourceStack> ctx) {
-        return ctx.getSource().getSender();
-    }
-
-    private int reply(CommandContext<CommandSourceStack> ctx, String key, Object... args) {
-        return send(sender(ctx), key, args);
-    }
-
-    /** 以 audience 的語言送出；Server 這類群組會拆開，每個人收到自己語言的版本。 */
-    private int send(Audience audience, String key, Object... args) {
-        msg.send(audience, key, args);
-        return Command.SINGLE_SUCCESS;
     }
 }
