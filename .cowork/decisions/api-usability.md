@@ -35,6 +35,7 @@ B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 
 | B enum | `/i18nenum` | `enumstyle/Msg.java`、`EnumStyleCommand.java` |
 | C fluent | `/i18nfluent` | `fluent/Message.java`、`FluentStyleCommand.java` |
 | D 介面 | `/i18ninterface` | `iface/Key.java`、`TestMessages.java`、`MessageBinder.java`、`InterfaceStyleCommand.java` |
+| F 型別化常數（LuckPerms） | `/i18ntyped` | `typed/Args0～2.java`、`TypedTexts.java`、`TestMessage.java`、`TypedStyleCommand.java` |
 
 這些輔助類別都只用公開 API 寫在使用端；若決定採用，可以把對應的類別移進 API。
 
@@ -87,6 +88,38 @@ m.menuFooter(sender, 1, 3);
 - 優點：參數個數與型別都由編譯器檢查；方法名就是文件，最好讀；回傳 `void` 就送出、回傳 `Component` 就只產生。
 - 缺點：用到反射 Proxy 與 annotation，較難除錯；每則訊息都要宣告一個方法。
 
+### F：型別化常數（參考 LuckPerms）
+使用者要求「拿 LuckPerms 給我參考」。LuckPerms 的 `common/.../locale/Message.java`（MIT）把每則訊息寫成
+`Args1<String> X = label -> translatable().key("…").args(…).build();`，`ArgsN` 介面只有 `build(...)` 與
+`send(sender, ...)`；翻譯交給 Adventure `GlobalTranslator`（`TranslationRegistry` 讀 `.properties`）。
+本專案的版本（未複製 LuckPerms 程式碼，只採用形式）：
+```java
+public interface TestMessage {
+    Args1<String> WELCOME = args1("welcome");
+    Args2<Integer, Integer> MENU_FOOTER = args2("menu.footer");
+    Args2<Integer, Integer> MENU = (to, page, total) -> Component.join(JoinConfiguration.newlines(),
+        MENU_TITLE.build(to), MENU_FOOTER.build(to, page, total));   // 可在程式裡組合
+}
+TestMessage.MENU_FOOTER.send(sender, 1, 3);
+```
+- 與 LuckPerms 的差異：`build` 多一個收件人參數，因為語言依收件人（含 `/lang` 自選）決定；文本仍在 YAML，不用 `GlobalTranslator`
+  （它只看客戶端語言）。
+- 優點：參數個數與型別由編譯器檢查，不用反射；所有訊息集中一處，可補全、找使用處；可以組合多則訊息。
+- 缺點：每則訊息一個常數；`ArgsN` 要依參數個數各寫一個介面（LuckPerms 到 Args6）。
+- 注意：介面常數要到第一次使用才會初始化，`TypedTexts.init(msg, TestMessage.class)` 會先強制載入類別再檢查 key，
+  否則檢查會因清單為空而直接通過（已用 jshell 以假的 `Messages` 測試：缺 `menu.footer` 時拋出例外，齊全時通過）。
+
+### 其他開源插件的做法（2026-12-07 以 `gh` 讀原始碼）
+| 寫法 | 專案 |
+|------|------|
+| A 字串 key | EssentialsX：`user.sendTl("key", args)` |
+| B enum | Multiverse-Core 5 `MVCorei18n`、CoreProtect `Phrase`、ACF `MessageKeys`（都 implements key provider） |
+| C 物件 | Towny `Translatable.of("key", args).append(...).locale(resident)` |
+| D 介面 + Proxy | KyoriPowered/moonshine：`@Message("key")` 方法、`@Placeholder` 參數 |
+| F 型別化常數 | LuckPerms `Message.java`（`Args0`～`Args6`） |
+- Adventure 原生的 `Component.translatable` + `GlobalTranslator`（adventure-text-minimessage 5.2.0 內有 `MiniMessageTranslationStore`）
+  依客戶端語言翻譯，不知道 `/lang` 自選語言，不能直接取代本 API；只依設計推論，未實測。
+
 ### E：具名參數（需要改格式化，尚未寫程式）
 - 文本寫 `<gold>Welcome, {player}!`，呼叫時 `msg.send(sender, "welcome", Arg.of("player", name))`。
 - 優點：翻譯人員看得懂參數意義，可以調整順序。
@@ -114,5 +147,7 @@ m.menuFooter(sender, 1, 3);
 - 三種寫法（2026-12-07，重新部署 I18NTest 後）：`/i18nenum`、`/i18nfluent`、`/i18ninterface` 各自的 welcome、`menu`、`echo`（標籤原樣顯示）在 zh_tw bot 上都正確；
   三者的 `broadcast` 由 en_us bot 執行，兩個 bot 各自看到自己語言；`/i18ninterface menu`（回傳 Component 的方法）在 en_us bot 顯示英文。
   `Msg.init` 與 `MessageBinder.bind` 的啟動檢查通過（0 error）；缺 key 時會讓 I18NTest 啟動失敗，此情況未實測。
+- 方案 F（2026-12-07）：`/i18ntyped` 的 welcome、`menu`（組合訊息，一則兩行）、`echo` 在 zh_tw bot 正確，`menu` 在 en_us bot 為英文；
+  `broadcast` 兩個 bot 各自語言；啟動 0 error；其他三種寫法照常可用。
 - **未驗證**：Velocity 端沒有使用 API 的測試插件，`Audience` 判斷只以 bytecode 確認 `Identity.UUID` pointer 存在。
 - 測試後已移除 bot、停止兩個 instance；bot 的 LuckPerms 權限（`i18ntest.use`、`essentialsi18n.lang`）留在測試 DB。

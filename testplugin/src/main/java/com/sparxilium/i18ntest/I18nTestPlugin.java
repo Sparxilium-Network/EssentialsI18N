@@ -12,6 +12,9 @@ import com.sparxilium.i18ntest.fluent.FluentStyleCommand;
 import com.sparxilium.i18ntest.iface.InterfaceStyleCommand;
 import com.sparxilium.i18ntest.iface.MessageBinder;
 import com.sparxilium.i18ntest.iface.TestMessages;
+import com.sparxilium.i18ntest.typed.TestMessage;
+import com.sparxilium.i18ntest.typed.TypedStyleCommand;
+import com.sparxilium.i18ntest.typed.TypedTexts;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
@@ -32,9 +35,9 @@ import org.bukkit.plugin.java.JavaPlugin;
  *   <li>{@code /i18ntest <key>} — 顯示任一 key（例如只有英文的 only-english，測試回退到預設語言）</li>
  * </ul>
  *
- * <p>同樣的功能另以三種寫法提供，方便比較（子指令都是 menu、echo、broadcast）：
+ * <p>同樣的功能另以四種寫法提供，方便比較（子指令都是 menu、echo、broadcast）：
  * {@code /i18nenum}（方案 B，enum 列出 key）、{@code /i18nfluent}（方案 C，流暢寫法）、
- * {@code /i18ninterface}（方案 D，介面描述訊息）。
+ * {@code /i18ninterface}（方案 D，介面描述訊息）、{@code /i18ntyped}（方案 F，LuckPerms 風格的型別化常數）。
  */
 public final class I18nTestPlugin extends JavaPlugin {
     private Messages msg;
@@ -46,12 +49,14 @@ public final class I18nTestPlugin extends JavaPlugin {
 
         Msg.init(msg);                                                    // 方案 B
         TestMessages typed = MessageBinder.bind(msg, TestMessages.class); // 方案 D
+        TypedTexts.init(msg, TestMessage.class);                          // 方案 F
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(command(), "Test EssentialsI18N API");
             event.registrar().register(EnumStyleCommand.create(getServer()), "I18N API style B: enum keys");
             event.registrar().register(FluentStyleCommand.create(msg, getServer()), "I18N API style C: fluent");
             event.registrar().register(InterfaceStyleCommand.create(typed, getServer()), "I18N API style D: interface");
+            event.registrar().register(TypedStyleCommand.create(getServer()), "I18N API style F: typed constants");
         });
     }
 

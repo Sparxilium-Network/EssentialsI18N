@@ -8,7 +8,7 @@
 | `decisions/storage-modes.md` | SQLite 預設、MySQL 多台共用、預設文本選擇性入庫 | storage, sqlite, mysql, store-default-texts |
 | `decisions/permissions-default-deny.md` | 所有權限預設不給（含 OP），Paper console／RCON 例外，Velocity 一律 hasPermission | permission, default-deny, console, rcon |
 | `decisions/ci-release.md` | GitHub Actions 建置、main 發佈 `X.Y.Z-dev.N` pre-release（版本號方案與其他插件比較）、權限與 action 釘選、升版 1.0.0 | ci, github-actions, release, version, deprecation |
-| `decisions/api-usability.md` | `Messages`（綁定 namespace）、`Audience` 送訊息與群組拆分、jar 內 YAML 語言檔；參考方案 B enum／C fluent／D 介面 Proxy（I18NTest 的 /i18nenum、/i18nfluent、/i18ninterface）／E 具名參數比較 | api, messages, audience, yaml, lang, usability |
+| `decisions/api-usability.md` | `Messages`（綁定 namespace）、`Audience` 送訊息與群組拆分、jar 內 YAML 語言檔；參考方案 B enum／C fluent／D 介面 Proxy／F LuckPerms 型別化常數（I18NTest 的 /i18nenum、/i18nfluent、/i18ninterface、/i18ntyped）／E 具名參數；其他開源插件做法比較 | api, messages, audience, yaml, lang, usability, luckperms |
 | `decisions/maven-repo.md` | API 發佈到 Reposilite（releases／snapshots）、只發佈 parent 與 api、不放 `-dev.N`、secret 與 token 權限、tag 觸發正式版 | maven, reposilite, deploy, snapshot, release, secret |
 | `verification/i18n-api.md` | I18N API 與 I18NTest 在 proxy 網路上的功能測試 | i18n, bot, override, reload, fallback |
 | `verification/storage-modes.md` | SQLite（Paper／Velocity）與 MySQL、預設文本不入庫的測試 | sqlite, mysql, persistence |
