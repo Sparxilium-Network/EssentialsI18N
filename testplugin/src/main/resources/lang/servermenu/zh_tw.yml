@@ -1,0 +1,22 @@
+# /enum-menu 伺服器選單的預設文本（繁體中文）。key 必須和 en_us.yml 一致。
+
+menu:
+  title: "<dark_aqua><bold>伺服器選單"
+  spawn:
+    name: "<aqua>回到出生點"
+    lore: "<gray>傳送到世界出生點"
+  heal:
+    name: "<green>治療"
+    lore: "<gray>補滿血量與飽食度"
+  language:
+    name: "<gold>語言"
+    lore: "<gray>目前：<white>{0}</white>"
+  close:
+    name: "<red>關閉"
+    lore: "<gray>關閉這個選單"
+
+feedback:
+  teleported: "<aqua>已傳送到出生點。"
+  healed: "<green>已補滿血量與飽食度。"
+  language: "<gold>你目前的語言是 <white>{0}</white>，可用 <yellow>/lang</yellow> 更改。"
+  players-only: "<red>只有玩家可以開啟選單。"

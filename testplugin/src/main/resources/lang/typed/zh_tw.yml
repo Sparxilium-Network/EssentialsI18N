@@ -1,9 +1,0 @@
-# /i18ntyped 的預設文本（繁體中文）。key 與參數名稱必須和 en_us.yml 一致，位置可自由調整。
-
-hello: "<light_purple>[Typed] 哈囉世界，<white>{player}</white>！"
-
-kill: "<red>{victim}</red> <gray>被</gray> <red>{killer}</red> <gray>殺死了</gray>"
-
-menu:
-  title: "<light_purple><bold>Typed 選單"
-  footer: "<gray>第 {page} 頁，共 {total} 頁"

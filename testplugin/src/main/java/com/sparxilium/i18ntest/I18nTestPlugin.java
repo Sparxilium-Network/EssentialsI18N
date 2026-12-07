@@ -1,44 +1,37 @@
 package com.sparxilium.i18ntest;
 
-// 三種寫法各自一個 package，彼此不共用任何類別、namespace、語言檔或權限
-import com.sparxilium.i18ntest.enumstyle.EnumStyleCommand;
-import com.sparxilium.i18ntest.jsonstyle.JsonStyleCommand;
-import com.sparxilium.i18ntest.typed.TypedStyleCommand;
+import com.sparxilium.i18ntest.killfeed.KillFeed;
+import com.sparxilium.i18ntest.servermenu.ServerMenu;
 // Paper 的生命週期事件：用來在正確的時機註冊指令
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * 示範：其他插件如何透過 EssentialsI18N 的 API 註冊並送出多語系文本。
- * 這個類別只負責把三種寫法接上 Paper，每種寫法完全獨立，可以單獨比較：
+ * 示範：其他插件如何透過 EssentialsI18N 的 API 做出多語系功能。兩個範例完全獨立（各自的 package、namespace、語言檔、權限）：
  *
  * <table>
- *   <tr><th>指令</th><th>package</th><th>namespace</th><th>語言檔</th><th>參數</th><th>權限</th></tr>
- *   <tr><td>/i18njson</td><td>jsonstyle</td><td>i18njson</td><td>lang/json/*.json</td><td>{@code {player}}，Arg.of</td><td>i18ntest.json</td></tr>
- *   <tr><td>/i18nenum</td><td>enumstyle</td><td>i18nenum</td><td>lang/enum/*.yml</td><td>{@code {0}}，依位置</td><td>i18ntest.enum</td></tr>
- *   <tr><td>/i18ntyped</td><td>typed</td><td>i18ntyped</td><td>lang/typed/*.yml</td><td>{@code {player}}，名稱在常數宣告</td><td>i18ntest.typed</td></tr>
+ *   <tr><th>範例</th><th>指令</th><th>寫法</th><th>語言檔</th><th>權限</th></tr>
+ *   <tr><td>{@link KillFeed} 擊殺公告</td><td>/json-killplayer &lt;玩家&gt;</td>
+ *       <td>Messages＋字串 key，具名參數 {@code {killer}}</td><td>lang/killfeed/*.json</td><td>i18ntest.killplayer</td></tr>
+ *   <tr><td>{@link ServerMenu} 伺服器選單</td><td>/enum-menu</td>
+ *       <td>enum 列出 key，位置參數 {@code {0}}</td><td>lang/servermenu/*.yml</td><td>i18ntest.menu</td></tr>
  * </table>
- *
- * 每個指令：不加參數顯示「Hello world, 玩家名稱!」；{@code menu} 顯示選單標題與頁尾；
- * {@code kill <名稱>} 向所有線上玩家廣播「你 殺死了 名稱」（先轉換、再送出）。
  */
 public final class I18nTestPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
-        // 各自註冊自己的語言檔並檢查 key。getClass()：本插件 jar 內的類別，用來找到 jar 讀語言檔。
-        // 任何一個缺 key 或語言檔格式錯誤都會拋出例外，插件啟用失敗（開服時就會發現）。
-        JsonStyleCommand.init(getClass());
-        EnumStyleCommand.init(getClass());
-        TypedStyleCommand.init(getClass());
-        getSLF4JLogger().info("Registered i18njson, i18nenum and i18ntyped texts via EssentialsI18N API");
+        // 各自註冊語言檔。缺 key 或語言檔格式錯誤都會拋出例外，插件啟用失敗（開服時就會發現）
+        KillFeed killFeed = new KillFeed(this);
+        ServerMenu serverMenu = new ServerMenu(this);
+        // 兩個範例都要監聽事件：死亡訊息、選單點擊
+        getServer().getPluginManager().registerEvents(killFeed, this);
+        getServer().getPluginManager().registerEvents(serverMenu, this);
 
         // Paper 的新指令註冊方式：在 COMMANDS 生命週期事件裡註冊 Brigadier 指令。
-        // 這個事件可能觸發不只一次（例如 /minecraft:reload），所以指令要在事件裡建立，不能只建一次存起來。
+        // 這個事件可能觸發不只一次（例如 /minecraft:reload），所以指令要在事件裡建立
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            // register(指令樹, 說明文字)：說明會顯示在 /help
-            event.registrar().register(JsonStyleCommand.create(), "I18N API: JSON + named arguments");
-            event.registrar().register(EnumStyleCommand.create(), "I18N API: enum keys + positional arguments");
-            event.registrar().register(TypedStyleCommand.create(), "I18N API: typed constants (LuckPerms style)");
+            event.registrar().register(killFeed.command(), "Kill a player (multilingual kill feed example, JSON)");
+            event.registrar().register(serverMenu.command(), "Open the server menu (multilingual GUI example, enum)");
         });
     }
 }

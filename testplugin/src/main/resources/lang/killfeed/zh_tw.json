@@ -1,0 +1,5 @@
+{
+  "killplayer.done": "<gray>你殺死了 <white>{player}</white>。",
+  "death.by-player": "<red>{victim}</red> <gray>被</gray> <red>{killer}</red> <gray>殺死了</gray>",
+  "death.by-command": "<red>{victim}</red> <gray>被</gray> <gold>{killer}</gold> <gray>用指令制裁了</gray>"
+}

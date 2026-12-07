@@ -186,3 +186,22 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
   「哈囉世界，EI18N_Tw！」與「測試選單／第 1 頁，共 3 頁」。
 - **未驗證**：Velocity 端沒有使用 API 的測試插件，`Audience` 判斷只以 bytecode 確認 `Identity.UUID` pointer 存在。
 - 測試後已移除 bot、停止兩個 instance；bot 的 LuckPerms 權限（`i18ntest.use`、`essentialsi18n.lang`）留在測試 DB。
+
+## I18NTest 改成實用範例（2026-12-08）
+使用者要求：「將 JSON 和 ENUM 作為範例，不要用 i18nXXX，而是做例如 json-killplayer 指令、有內容的模擬選單等，有真正用途、給人參考」，
+並要求「typed 就刪掉」。依先前討論，API 不收 enum／typed 輔助類別（見上方建議），只當使用端範例。
+- typed（方案 F）、`/i18njson`、`/i18nenum`、`/i18ntyped` 與其語言檔全部刪除（程式可從 commit `4473c8d` 取回）。
+- **擊殺公告（JSON）** `killfeed/KillFeed.java`，namespace `i18ntest-killfeed`，`lang/killfeed/*.json`，權限 `i18ntest.killplayer`：
+  - `/json-killplayer <玩家>`（Paper `ArgumentTypes.player()`）：記下兇手後交給目標玩家的排程器 `setHealth(0)`（Folia）。
+  - `PlayerDeathEvent`：被指令或其他玩家殺死時 `deathMessage(null)`，逐一為每個線上玩家轉換成自己語言再送出，console 也記一筆；
+    其他死因保留原版訊息（原版本來就依客戶端語言翻譯）。具名參數 `{killer}`、`{victim}`，中文語序不同。
+- **伺服器選單（enum）** `servermenu/`，namespace `i18ntest-servermenu`，`lang/servermenu/*.yml`，權限 `i18ntest.menu`：
+  - `Msg` enum 列出文本 key，啟動時檢查；`MenuButton` enum 每個常數是一個按鈕（格子、圖示、名稱／說明 key、點擊動作）。
+  - `/enum-menu` 開 27 格箱子介面，標題、物品名稱、說明依開啟者語言；以 `InventoryHolder` 辨識選單（不比對標題，因為各語言不同）。
+  - 按鈕：回到出生點（`teleportAsync`）、治療、語言（說明顯示目前語言 `{0}`，點擊提示 `/lang`）、關閉。
+- 驗證（essentialsi18n-b，2026-12-08）：啟動 0 error、編譯無 deprecation 警告。
+  - En bot `/json-killplayer EI18N_Tw` → En 收到「You killed EI18N_Tw.」與「EI18N_Tw was struck down by EI18N_En's command」，
+    Tw 收到「EI18N_Tw 被 EI18N_En 用指令制裁了」，原版死亡訊息未出現；console 日誌為英文版。
+  - Tw bot `/enum-menu` → 標題「伺服器選單」、四個中文按鈕、說明「目前：zh_tw」；En bot 為英文版、「Current: en_us」。
+    點治療、回到出生點、語言、關閉皆有對應語言的回饋，物品無法被拿走。
+  - bot 權限改為 `i18ntest.killplayer`、`i18ntest.menu`，舊的 `i18ntest.json/.enum/.typed` 已 unset。

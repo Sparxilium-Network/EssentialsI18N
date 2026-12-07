@@ -1,6 +1,0 @@
-{
-  "hello": "<gold>[JSON] Hello world, <white>{player}</white>!",
-  "kill": "<red>{killer}</red> <gray>killed</gray> <red>{victim}</red>",
-  "menu.title": "<gold><bold>JSON menu",
-  "menu.footer": "<gray>Page {page} of {total}"
-}
