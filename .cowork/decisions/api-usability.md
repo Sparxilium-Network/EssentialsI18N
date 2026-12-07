@@ -28,9 +28,15 @@ Component c = msg.component(player, "menu.footer", 1, 3);
 - I18NTest 改用語言檔（`lang/en_us.yml`、`zh_tw.yml`），新增 `help`（清單）、`menu`（巢狀 key、兩個參數）、
   `broadcast`（群組）。testplugin 的 resource filtering 只套用在 `paper-plugin.yml`，語言檔不做替換。
 
-## 參考方案（未實作，可以建在方案 A 之上）
-以下 B、C、D 都只用現有 API 寫在使用端，已在 scratchpad 以 javac 編譯通過（2026-12-07）。
-若決定採用，可以把對應的輔助類別移進 API。
+## 參考方案（建在方案 A 之上，API 未改）
+B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 I18NTest，功能相同（無參數＝welcome、`menu`、`echo`、`broadcast`），方便並排比較：
+| 方案 | 指令 | 程式位置（`testplugin/src/main/java/com/sparxilium/i18ntest/`） |
+|------|------|------|
+| B enum | `/i18nenum` | `enumstyle/Msg.java`、`EnumStyleCommand.java` |
+| C fluent | `/i18nfluent` | `fluent/Message.java`、`FluentStyleCommand.java` |
+| D 介面 | `/i18ninterface` | `iface/Key.java`、`TestMessages.java`、`MessageBinder.java`、`InterfaceStyleCommand.java` |
+
+這些輔助類別都只用公開 API 寫在使用端；若決定採用，可以把對應的類別移進 API。
 
 ### B：enum 列出 key
 ```java
@@ -105,5 +111,8 @@ m.menuFooter(sender, 1, 3);
   - `broadcast`（由 En 執行）→ En 看到英文、Tw 看到中文、console log 為預設語言英文。
   - console `i18n set i18ntest menu.title zh_tw …` 覆寫立即生效，`i18n reset` 後恢復語言檔內容。
   - 啟動 0 error，載入順序 EssentialsI18N → I18NTest。
+- 三種寫法（2026-12-07，重新部署 I18NTest 後）：`/i18nenum`、`/i18nfluent`、`/i18ninterface` 各自的 welcome、`menu`、`echo`（標籤原樣顯示）在 zh_tw bot 上都正確；
+  三者的 `broadcast` 由 en_us bot 執行，兩個 bot 各自看到自己語言；`/i18ninterface menu`（回傳 Component 的方法）在 en_us bot 顯示英文。
+  `Msg.init` 與 `MessageBinder.bind` 的啟動檢查通過（0 error）；缺 key 時會讓 I18NTest 啟動失敗，此情況未實測。
 - **未驗證**：Velocity 端沒有使用 API 的測試插件，`Audience` 判斷只以 bytecode 確認 `Identity.UUID` pointer 存在。
 - 測試後已移除 bot、停止兩個 instance；bot 的 LuckPerms 權限（`i18ntest.use`、`essentialsi18n.lang`）留在測試 DB。
