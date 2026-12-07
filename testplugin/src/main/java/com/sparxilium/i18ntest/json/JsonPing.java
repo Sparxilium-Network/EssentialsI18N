@@ -14,19 +14,28 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
- * {@code /json-ping [玩家]}（JSON 寫法）：顯示延遲（毫秒），並依延遲高低選用不同的 key（不同顏色與說明）。
+ * {@code /json-ping [player]} (JSON style): shows latency in milliseconds and picks a different key (color and
+ * wording) depending on how high it is.
+ * <br>{@code /json-ping [玩家]}（JSON 寫法）：顯示延遲（毫秒），並依延遲高低選用不同的 key（不同顏色與說明）。
  *
  * <ul>
- *   <li>語言檔：{@code lang/json-ping/<語言>.json}；namespace {@code json-ping}；權限 {@code i18ntest.json.ping}。</li>
- *   <li>key 用字串組出來：{@code "ping.good"}、{@code "ping.ok"}、{@code "ping.bad"}。這種動態 key 很方便，
+ *   <li>Language files {@code lang/json-ping/<locale>.json}; namespace {@code json-ping}; permission {@code i18ntest.json.ping}.
+ *       <br>語言檔 {@code lang/json-ping/<語言>.json}；namespace {@code json-ping}；權限 {@code i18ntest.json.ping}。</li>
+ *   <li>The key is built from strings: {@code "ping.good"}, {@code "ping.ok"}, {@code "ping.bad"}. Dynamic keys are
+ *       convenient, but the compiler cannot catch a wrongly built one.
+ *       <br>key 用字串組出來：{@code "ping.good"}、{@code "ping.ok"}、{@code "ping.bad"}。動態 key 很方便，
  *       但組錯時編譯器不會發現。</li>
  * </ul>
- * 對照：{@link com.sparxilium.i18ntest.enums.EnumPing}。
+ * Compare: {@link com.sparxilium.i18ntest.enums.EnumPing}.
+ * <br>對照：{@link com.sparxilium.i18ntest.enums.EnumPing}。
  */
 public final class JsonPing {
     private final Messages msg;
 
-    /** onEnable 呼叫一次：讀 lang/json-ping/ 的所有 .json。 */
+    /**
+     * Called once from onEnable: registers every .json in lang/json-ping/.
+     * <br>onEnable 呼叫一次：讀 lang/json-ping/ 的所有 .json。
+     */
     public JsonPing(Plugin plugin) {
         this.msg = EssentialsI18NProvider.get().namespace("json-ping")
             .registerResources(plugin.getClass(), "lang/json-ping");
@@ -35,6 +44,7 @@ public final class JsonPing {
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("json-ping")
             .requires(src -> src.getSender().hasPermission("i18ntest.json.ping"))
+            // /json-ping: your own latency
             // /json-ping：自己的延遲
             .executes(ctx -> {
                 CommandSender sender = ctx.getSource().getSender();
@@ -45,6 +55,7 @@ public final class JsonPing {
                 show(sender, self);
                 return Command.SINGLE_SUCCESS;
             })
+            // /json-ping <player>: someone else's latency
             // /json-ping <玩家>：別人的延遲
             .then(Commands.argument("target", ArgumentTypes.player()).executes(ctx -> {
                 Player target = ctx.getArgument("target", PlayerSelectorArgumentResolver.class)
@@ -57,9 +68,10 @@ public final class JsonPing {
 
     private void show(CommandSender viewer, Player target) {
         int ping = target.getPing();
+        // Pick the key by latency: "ping.good" / "ping.ok" / "ping.bad"
         // 依延遲挑 key："ping.good" / "ping.ok" / "ping.bad"
         String quality = ping < 80 ? "good" : ping < 200 ? "ok" : "bad";
-        // "ping.good": "<green>{player}: {ping} ms (good)"
+        // "ping.good": "{player}: {ping} ms (good)"
         msg.send(viewer, "ping." + quality, Arg.of("player", target.getName()), Arg.of("ping", ping));
     }
 }

@@ -1,4 +1,5 @@
-# /enum-heal 的文本（繁體中文）。
+# Texts for /enum-heal (Traditional Chinese). Keys must match en_us.yml.
+# /enum-heal 的文本（繁體中文）。key 必須和 en_us.yml 一致。
 heal:
   self: "<green>已補滿血量與飽食度。"
   other: "<green>你治療了 <white>{0}</white>。"

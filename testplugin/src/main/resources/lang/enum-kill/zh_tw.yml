@@ -1,3 +1,5 @@
+# Texts for /enum-kill (Traditional Chinese). Numbers must refer to the same argument:
+# {0} is always the killer and {1} always the victim, even when the word order changes.
 # /enum-kill 的文本（繁體中文）。編號要對應同一個參數：{0} 永遠是兇手、{1} 永遠是被殺的玩家。
 kill:
   done: "<gray>你殺死了 <white>{0}</white>。"

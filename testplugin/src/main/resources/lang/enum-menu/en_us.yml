@@ -1,4 +1,7 @@
+# Texts for /enum-menu (English). Keys match EnumMenu.Msg; {0} is filled in the order the code passes it.
+# Nested keys are joined with dots, e.g. button.spawn.name.
 # /enum-menu 的文本（英文）。key 對應 EnumMenu.Msg；{0} 依程式傳入的順序代入。
+# 巢狀 key 會以點號接起來，例如 button.spawn.name。
 title: "<dark_purple><bold>Server Menu (enum)"
 button:
   spawn:
@@ -9,11 +12,11 @@ button:
     lore: "<gray>Restore health and hunger"
   ping:
     name: "<yellow>Ping"
-    # {0} = 目前延遲
+    # {0} = current latency / 目前延遲
     lore: "<gray>Current: <white>{0} ms</white>"
   language:
     name: "<gold>Language"
-    # {0} = 目前語言
+    # {0} = current language / 目前語言
     lore: "<gray>Current: <white>{0}</white>"
   close:
     name: "<red>Close"

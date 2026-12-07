@@ -1,3 +1,4 @@
+# Texts for /enum-ping (English). Keys match EnumPing.Msg; {0} = player, {1} = milliseconds.
 # /enum-ping 的文本（英文）。key 對應 EnumPing.Msg；{0} = 玩家、{1} = 毫秒。
 ping:
   good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"

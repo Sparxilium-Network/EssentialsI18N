@@ -1,3 +1,4 @@
+# Texts for /enum-ping (Traditional Chinese). {0} = player, {1} = milliseconds.
 # /enum-ping 的文本（繁體中文）。{0} = 玩家、{1} = 毫秒。
 ping:
   good: "<white>{0}</white><gray> 的延遲：<green>{1} 毫秒</green>（良好）"

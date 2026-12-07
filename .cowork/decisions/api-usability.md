@@ -222,3 +222,5 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
   Tw 收到「EI18N_Tw 被 EI18N_En 制裁了」「EI18N_En 治療了你。」；Tw 的 json-ping／enum-ping 為中文（良好）；
   兩個選單中英文標題（含「（JSON）」「（enum）」）、按鈕、說明參數（延遲、語言）與點擊回饋皆正確；日誌無 I18NTest 警告。
   bot 權限改為 `i18ntest.json`、`i18ntest.enum`（舊的 killplayer、menu 已 unset）。
+- 2026-12-08 使用者要求「測試插件都做中英雙語註釋」：所有 Java（javadoc 與 // 註解）、`paper-plugin.yml`、YAML 語言檔的註解改為
+  英文＋繁體中文；JSON 語言檔格式不允許註解，維持不變。部署後 bot 測 `/enum-kill`、`/json-heal` 正常。

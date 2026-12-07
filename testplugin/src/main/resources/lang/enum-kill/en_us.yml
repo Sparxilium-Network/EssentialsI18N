@@ -1,6 +1,9 @@
+# Texts for /enum-kill (English). Keys match EnumKill.Msg; {0} {1} are filled in the order the code passes them.
+# The default language falls back here for missing keys, so keep this file complete.
 # /enum-kill 的文本（英文）。key 對應 EnumKill.Msg；{0} {1} 依程式傳入的順序代入。
+# 其他語言缺少的 key 會回退到預設語言，所以這個檔案要最完整。
 kill:
-  # {0} = 被殺的玩家
+  # {0} = victim / 被殺的玩家
   done: "<gray>You killed <white>{0}</white>."
-  # {0} = 兇手、{1} = 被殺的玩家
+  # {0} = killer / 兇手, {1} = victim / 被殺的玩家
   broadcast: "<red>{1}</red> <gray>was struck down by</gray> <gold>{0}</gold>"
