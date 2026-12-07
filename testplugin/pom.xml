@@ -33,9 +33,20 @@
     <build>
         <finalName>${project.name}-${project.version}</finalName>
         <resources>
+            <!-- 只有插件描述檔帶入 ${project.version}；語言檔不做替換，避免文本中的 ${…} 被改掉 -->
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <includes>
+                    <include>paper-plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>paper-plugin.yml</exclude>
+                </excludes>
             </resource>
             <!-- AGPL 授權全文 -->
             <resource>

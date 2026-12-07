@@ -2,61 +2,74 @@ package com.sparxilium.i18ntest;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.sparxilium.essentialsi18n.api.EssentialsI18NProvider;
-import com.sparxilium.essentialsi18n.api.I18n;
+import com.sparxilium.essentialsi18n.api.Messages;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import java.util.Map;
+import net.kyori.adventure.audience.Audience;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * 示範與測試：其他插件如何透過 EssentialsI18N 的 API 註冊並取得多語系文本。
+ * 文本放在 jar 內的 {@code lang/<語言代碼>.yml}。
  *
  * <ul>
- *   <li>{@code /i18ntest} — 以玩家語言顯示 welcome</li>
- *   <li>{@code /i18ntest <key>} — 顯示任一 key（例如只有英文的 only-english，測試回退到預設語言）</li>
+ *   <li>{@code /i18ntest} — 以自己的語言顯示 welcome</li>
+ *   <li>{@code /i18ntest help} — 多行文本（YAML 清單）</li>
+ *   <li>{@code /i18ntest menu} — 巢狀 key（menu.title、menu.footer）與兩個參數</li>
  *   <li>{@code /i18ntest echo <文字>} — 把玩家輸入當參數代入，測試不會被解析成格式標籤</li>
+ *   <li>{@code /i18ntest broadcast} — 送給全伺服器，每個人看到自己語言的版本</li>
+ *   <li>{@code /i18ntest <key>} — 顯示任一 key（例如只有英文的 only-english，測試回退到預設語言）</li>
  * </ul>
  */
 public final class I18nTestPlugin extends JavaPlugin {
-    private static final String NS = "i18ntest";
+    private Messages msg;
 
     @Override
     public void onEnable() {
-        I18n i18n = EssentialsI18NProvider.get();
-        i18n.registerDefaults(NS, "en_us", Map.of(
-            "welcome", "<gold>Welcome to the I18N test, {0}!",
-            "only-english", "<gray>This text only exists in English.",
-            "echo", "<yellow>You said: <white>{0}"));
-        i18n.registerDefaults(NS, "zh_tw", Map.of(
-            "welcome", "<gold>歡迎參加 I18N 測試，{0}！",
-            "echo", "<yellow>你說：<white>{0}"));
-
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> event.registrar().register(
-            Commands.literal("i18ntest")
-                .requires(src -> src.getSender().hasPermission("i18ntest.use"))
-                .executes(ctx -> show(ctx.getSource().getSender(), "welcome", ctx.getSource().getSender().getName()))
-                .then(Commands.literal("echo")
-                    .then(Commands.argument("text", StringArgumentType.greedyString())
-                        .executes(ctx -> show(ctx.getSource().getSender(), "echo",
-                            StringArgumentType.getString(ctx, "text")))))
-                .then(Commands.argument("key", StringArgumentType.word())
-                    .executes(ctx -> show(ctx.getSource().getSender(), StringArgumentType.getString(ctx, "key"),
-                        ctx.getSource().getSender().getName())))
-                .build(),
-            "Test EssentialsI18N API"));
+        msg = EssentialsI18NProvider.get().namespace("i18ntest").registerResources(getClass(), "lang");
         getSLF4JLogger().info("Registered i18ntest texts via EssentialsI18N API");
+
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
+            event -> event.registrar().register(command(), "Test EssentialsI18N API"));
     }
 
-    private static int show(CommandSender sender, String key, Object arg) {
-        I18n i18n = EssentialsI18NProvider.get();
-        if (sender instanceof Player player) {
-            sender.sendMessage(i18n.component(player.getUniqueId(), NS, key, arg));
-        } else {
-            sender.sendMessage(i18n.component(i18n.defaultLocale(), NS, key, arg));
-        }
+    private LiteralCommandNode<CommandSourceStack> command() {
+        return Commands.literal("i18ntest")
+            .requires(src -> src.getSender().hasPermission("i18ntest.use"))
+            .executes(ctx -> reply(ctx, "welcome", sender(ctx).getName()))
+            .then(Commands.literal("help")
+                .executes(ctx -> reply(ctx, "help")))
+            .then(Commands.literal("menu")
+                .executes(ctx -> {
+                    msg.send(sender(ctx), "menu.title");
+                    return reply(ctx, "menu.footer", 1, 3);
+                }))
+            .then(Commands.literal("echo")
+                .then(Commands.argument("text", StringArgumentType.greedyString())
+                    .executes(ctx -> reply(ctx, "echo", StringArgumentType.getString(ctx, "text")))))
+            .then(Commands.literal("broadcast")
+                .executes(ctx -> send(getServer(), "broadcast", sender(ctx).getName())))
+            .then(Commands.argument("key", StringArgumentType.word())
+                .executes(ctx -> reply(ctx, StringArgumentType.getString(ctx, "key"), sender(ctx).getName())))
+            .build();
+    }
+
+    private static CommandSender sender(CommandContext<CommandSourceStack> ctx) {
+        return ctx.getSource().getSender();
+    }
+
+    private int reply(CommandContext<CommandSourceStack> ctx, String key, Object... args) {
+        return send(sender(ctx), key, args);
+    }
+
+    /** 以 audience 的語言送出；Server 這類群組會拆開，每個人收到自己語言的版本。 */
+    private int send(Audience audience, String key, Object... args) {
+        msg.send(audience, key, args);
         return Command.SINGLE_SUCCESS;
     }
 }

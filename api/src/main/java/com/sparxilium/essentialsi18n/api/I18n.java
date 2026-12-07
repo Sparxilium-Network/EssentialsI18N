@@ -1,10 +1,13 @@
 package com.sparxilium.essentialsi18n.api;
 
+import java.io.InputStream;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 
 /**
@@ -18,6 +21,13 @@ import net.kyori.adventure.text.Component;
  * <p>語言代碼一律正規化為小寫底線格式，例如 {@code en_us}、{@code zh_tw}。
  *
  * <p>所有查詢都只讀記憶體快取，可在任何執行緒呼叫。
+ *
+ * <p>一般插件建議用 {@link #namespace(String)} 取得 {@link Messages}，之後不必每次傳 namespace：
+ * <pre>{@code
+ * Messages msg = EssentialsI18NProvider.get().namespace("myplugin");
+ * msg.registerResources(MyPlugin.class, "lang");   // jar 內的 lang/en_us.yml、lang/zh_tw.yml…
+ * msg.send(sender, "welcome", sender.getName());   // 以 sender 的語言送出
+ * }</pre>
  */
 public interface I18n {
 
@@ -40,9 +50,34 @@ public interface I18n {
     void registerDefaults(String namespace, String locale, Map<String, String> texts);
 
     /**
+     * 從 YAML（UTF-8）註冊預設文本，效果同 {@link #registerDefaults(String, String, Map)}。
+     *
+     * <p>格式為 {@code key: "<gold>文本"}；巢狀的對應會以 {@code .} 接成 key（{@code menu: {title: …}} →
+     * {@code menu.title}）；清單會以換行接成一段文本。不會關閉 {@code yaml}。
+     *
+     * @throws IllegalArgumentException YAML 格式、namespace、語言或 key 不正確
+     */
+    void registerDefaults(String namespace, String locale, InputStream yaml);
+
+    /**
+     * 取得綁定 namespace 的 {@link Messages}，之後的註冊與查詢都不必再傳 namespace。
+     *
+     * @throws IllegalArgumentException namespace 格式不正確
+     */
+    Messages namespace(String namespace);
+
+    /**
      * 玩家實際使用的語言：玩家自選 → 客戶端語言 → 伺服器預設。
      */
     String localeOf(UUID playerId);
+
+    /**
+     * 任何 {@link Audience}（玩家、console…）的語言：帶有 {@link Identity#UUID} 的（玩家）用
+     * {@link #localeOf(UUID)}，其他（console 等）用伺服器預設語言。
+     */
+    default String localeOf(Audience audience) {
+        return audience.get(Identity.UUID).map(this::localeOf).orElseGet(this::defaultLocale);
+    }
 
     /** 玩家用 /lang 自選的語言；沒選過時為空。 */
     Optional<String> chosenLocale(UUID playerId);
@@ -72,5 +107,23 @@ public interface I18n {
     /** 以玩家的語言（見 {@link #localeOf(UUID)}）取得 Component。 */
     default Component component(UUID playerId, String namespace, String key, Object... args) {
         return component(localeOf(playerId), namespace, key, args);
+    }
+
+    /** 以 audience 的語言（見 {@link #localeOf(Audience)}）取得純文字。 */
+    default String text(Audience audience, String namespace, String key, Object... args) {
+        return text(localeOf(audience), namespace, key, args);
+    }
+
+    /** 以 audience 的語言（見 {@link #localeOf(Audience)}）取得 Component。 */
+    default Component component(Audience audience, String namespace, String key, Object... args) {
+        return component(localeOf(audience), namespace, key, args);
+    }
+
+    /**
+     * 以 audience 的語言送出訊息。群組（例如 Paper 的 {@code Server}、{@code World}，或
+     * {@link Audience#audience(Audience...)}）會拆開，每個成員各自收到自己語言的版本。
+     */
+    default void send(Audience audience, String namespace, String key, Object... args) {
+        audience.forEachAudience(member -> member.sendMessage(component(member, namespace, key, args)));
     }
 }

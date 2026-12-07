@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-07 ｜ 基於 commit：`371c493`
+> 最後修改：2026-12-07 ｜ 基於 commit：`ae7cfac`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -41,6 +41,8 @@ mvn package
 - **同步**：不自動同步其他伺服器的快取，需 `/i18n reload`。例外：玩家登入時（Paper `AsyncPlayerPreLoginEvent`、Velocity `LoginEvent`）重新讀取該玩家的語言。
 - **參數格式化**（`TextFormatter`）：`{n}` 轉成 `<argN>` 標籤，以 MiniMessage placeholder 代入（字串用 `unparsed`），避免標籤注入。不可改成字串拼接。
 - 儲存開啟失敗時以 memory-only 模式繼續運作並記錄錯誤。
+- **給插件用的便利層**：`I18n.namespace(ns)` 回傳 `Messages`（`NamespacedMessages`，只是帶入 namespace 轉呼叫）。`Audience` 版本的方法寫成 API 的 default method：以 `Identity.UUID` pointer 判斷玩家（Paper `Player`、Velocity `ConnectedPlayer` 都有；console 沒有 → 預設語言），`send` 用 `forEachAudience` 拆開群組。
+- **語言檔**：`LangResources` 直接開啟 anchor 類別所在的 jar（`CodeSource`）列出並讀取 `<dir>/<locale>.yml`，不經 ClassLoader（避免 `join-classpath` 時讀到其他插件的同名檔）。`YamlTexts` 用 `SafeConstructor`、禁止重複 key、別名上限 10。
 
 ## 儲存
 - `storage.type`：`sqlite`（預設，`<資料夾>/data.db`，WAL 模式、單一連線）或 `mysql`。兩者共用 `SqlStorage`，差異集中在 `Dialect`（建表與 upsert 語法）。

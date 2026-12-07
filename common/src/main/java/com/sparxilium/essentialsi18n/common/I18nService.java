@@ -1,10 +1,12 @@
 package com.sparxilium.essentialsi18n.common;
 
 import com.sparxilium.essentialsi18n.api.I18n;
+import com.sparxilium.essentialsi18n.api.Messages;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage.Snapshot;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage.Source;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage.TextRow;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -187,6 +189,16 @@ public final class I18nService implements I18n {
             write(() -> storage.upsertDefaults(namespace, loc, changed),
                 "save " + changed.size() + " default texts for " + namespace + " [" + loc + "]");
         }
+    }
+
+    @Override
+    public void registerDefaults(String namespace, String locale, InputStream yaml) {
+        registerDefaults(namespace, locale, YamlTexts.parse(yaml));
+    }
+
+    @Override
+    public Messages namespace(String namespace) {
+        return new NamespacedMessages(this, namespace);
     }
 
     @Override
