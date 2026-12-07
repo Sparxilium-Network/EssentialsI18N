@@ -35,12 +35,20 @@ public final class JsonPing {
     /**
      * Called once from onEnable: registers every .json in lang/json-ping/.
      * <br>onEnable 呼叫一次：讀 lang/json-ping/ 的所有 .json。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public JsonPing(Plugin plugin) {
         this.msg = EssentialsI18NProvider.get().namespace("json-ping")
             .registerResources(plugin.getClass(), "lang/json-ping");
     }
 
+    /**
+     * Builds the {@code /json-ping [player]} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /json-ping [player]} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("json-ping")
             .requires(src -> src.getSender().hasPermission("i18ntest.json.ping"))
@@ -66,6 +74,13 @@ public final class JsonPing {
             .build();
     }
 
+    /**
+     * Shows the target's latency to the viewer, in the viewer's language.
+     * <br>用查看者的語言，顯示目標玩家的延遲。
+     *
+     * @param viewer who asked / 查詢的人
+     * @param target whose latency / 要查的玩家
+     */
     private void show(CommandSender viewer, Player target) {
         int ping = target.getPing();
         // Pick the key by latency: "ping.good" / "ping.ok" / "ping.bad"

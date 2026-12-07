@@ -46,9 +46,18 @@ public final class EnumKill implements Listener {
      * <br>這個指令用到的所有文本。
      */
     private enum Msg {
-        // {0} = victim / 被殺的玩家
+        /**
+         * To the command sender: "You killed {0}."
+         * <br>給執行者：「你殺死了 {0}。」
+         * <br>{0} = victim / 被殺的玩家
+         */
         DONE("kill.done"),
-        // {0} = killer / 兇手, {1} = victim / 被殺的玩家
+        /**
+         * Death announcement to everyone: "{1} was struck down by {0}"
+         * <br>給所有人的死亡公告：「{1} 被 {0} 制裁了」
+         * <br>{0} = killer / 兇手
+         * <br>{1} = victim / 被殺的玩家
+         */
         BROADCAST("kill.broadcast");
 
         // Shared by all constants; volatile because init runs on the main thread and Folia region threads read it
@@ -63,6 +72,9 @@ public final class EnumKill implements Listener {
         /**
          * Throws if the default language lacks any key, so the plugin fails to enable (caught at startup).
          * <br>預設語言缺任何一個 key 就拋出例外，插件啟用失敗（開服時就會發現）。
+         *
+         * @param m texts of this command's namespace / 這個指令 namespace 的文本
+         * @throws IllegalStateException if a key is missing / 缺 key 時
          */
         static void init(Messages m) {
             for (Msg msg : values()) {
@@ -73,10 +85,25 @@ public final class EnumKill implements Listener {
             messages = m;
         }
 
+        /**
+         * Converts this text into the receiver's language and sends it.
+         * <br>把這段文本轉成接收者的語言並送出。
+         *
+         * @param to   receiver; its language is used / 接收者，用他的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         */
         void send(Audience to, Object... args) {
             messages.send(to, key, args);
         }
 
+        /**
+         * Only converts, does not send: for item names, menu titles or a per-viewer loop.
+         * <br>只轉換、不送出：用在物品名稱、選單標題，或逐一發給每個人的迴圈。
+         *
+         * @param to   whose language to use / 用誰的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         * @return the converted text / 轉換後的文字
+         */
         Component component(Audience to, Object... args) {
             return messages.component(to, key, args);
         }
@@ -90,6 +117,8 @@ public final class EnumKill implements Listener {
     /**
      * Called once from onEnable: registers every .yml in lang/enum-kill/ and checks each Msg key.
      * <br>onEnable 呼叫一次：讀 lang/enum-kill/ 的所有 .yml，並檢查 Msg 的每個 key。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public EnumKill(Plugin plugin) {
         this.plugin = plugin;
@@ -97,6 +126,12 @@ public final class EnumKill implements Listener {
             .registerResources(plugin.getClass(), "lang/enum-kill"));
     }
 
+    /**
+     * Builds the {@code /enum-kill <player>} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /enum-kill <player>} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("enum-kill")
             .requires(src -> src.getSender().hasPermission("i18ntest.enum.kill"))
@@ -118,6 +153,12 @@ public final class EnumKill implements Listener {
             .build();
     }
 
+    /**
+     * Replaces the death message of players killed by this command.
+     * <br>把被這個指令殺死的玩家的死亡訊息換掉。
+     *
+     * @param event the death event / 死亡事件
+     */
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getPlayer();

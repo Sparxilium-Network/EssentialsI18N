@@ -54,6 +54,8 @@ public final class JsonKill implements Listener {
     /**
      * Called once from onEnable: registers every .json in lang/json-kill/ of this plugin's jar as default texts.
      * <br>onEnable 呼叫一次：讀本插件 jar 內 lang/json-kill/ 的所有 .json，註冊為預設文本。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public JsonKill(Plugin plugin) {
         this.plugin = plugin;
@@ -61,6 +63,12 @@ public final class JsonKill implements Listener {
             .registerResources(plugin.getClass(), "lang/json-kill");
     }
 
+    /**
+     * Builds the {@code /json-kill <player>} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /json-kill <player>} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("json-kill")
             .requires(src -> src.getSender().hasPermission("i18ntest.json.kill"))
@@ -87,6 +95,12 @@ public final class JsonKill implements Listener {
             .build();
     }
 
+    /**
+     * Replaces the death message of players killed by this command.
+     * <br>把被這個指令殺死的玩家的死亡訊息換掉。
+     *
+     * @param event the death event / 死亡事件
+     */
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getPlayer();

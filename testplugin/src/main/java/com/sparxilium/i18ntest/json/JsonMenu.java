@@ -48,6 +48,8 @@ public final class JsonMenu implements Listener {
     /**
      * One button. / 一個按鈕。
      *
+     * @param slot     position in the chest, 0–26 / 在箱子裡的位置，0–26
+     * @param icon     item shown / 顯示的物品
      * @param id       used to build keys, e.g. "spawn" → button.spawn.name / 組成 key 用，例如 "spawn" → button.spawn.name
      * @param loreArgs named arguments for the description, computed per viewer / 說明文字的具名參數（依開啟者計算）
      * @param click    what happens on click / 點擊時做什麼
@@ -60,6 +62,8 @@ public final class JsonMenu implements Listener {
     /**
      * Called once from onEnable: registers every .json in lang/json-menu/.
      * <br>onEnable 呼叫一次：讀 lang/json-menu/ 的所有 .json。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public JsonMenu(Plugin plugin) {
         this.msg = EssentialsI18NProvider.get().namespace("json-menu")
@@ -97,6 +101,12 @@ public final class JsonMenu implements Listener {
             new Button(22, Material.BARRIER, "close", p -> new Arg[0], Player::closeInventory));
     }
 
+    /**
+     * Builds the {@code /json-menu} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /json-menu} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("json-menu")
             .requires(src -> src.getSender().hasPermission("i18ntest.json.menu"))
@@ -114,6 +124,8 @@ public final class JsonMenu implements Listener {
     /**
      * Rebuilt on every open in the player's current language, so after /lang the next open uses the new language.
      * <br>每次開啟都依玩家目前的語言重新建立，所以用 /lang 換語言後再開就是新語言。
+     *
+     * @param player who opens it / 開啟的玩家
      */
     private void open(Player player) {
         Holder holder = new Holder();
@@ -135,6 +147,12 @@ public final class JsonMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    /**
+     * Runs the clicked button; blocks taking items.
+     * <br>執行被點的按鈕；禁止拿走物品。
+     *
+     * @param event the click event / 點擊事件
+     */
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         // Recognise this menu by its InventoryHolder, not by its title (the title differs per language)
@@ -156,6 +174,12 @@ public final class JsonMenu implements Listener {
         }
     }
 
+    /**
+     * Blocks dragging items into or out of the menu.
+     * <br>禁止在選單裡拖曳物品。
+     *
+     * @param event the drag event / 拖曳事件
+     */
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
         if (event.getInventory().getHolder() instanceof Holder) {

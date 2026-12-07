@@ -36,11 +36,27 @@ public final class EnumHeal {
      * <br>這個指令用到的所有文本。
      */
     private enum Msg {
+        /**
+         * To yourself: "You have been healed."
+         * <br>給自己：「已補滿血量與飽食度。」
+         */
         SELF("heal.self"),
-        // {0} = healed player / 被治療的玩家
+        /**
+         * To the healer: "You healed {0}."
+         * <br>給執行者：「你治療了 {0}。」
+         * <br>{0} = healed player / 被治療的玩家
+         */
         OTHER("heal.other"),
-        // {0} = healer / 治療你的人
+        /**
+         * To the healed player: "{0} healed you."
+         * <br>給被治療者：「{0} 治療了你。」
+         * <br>{0} = healer / 治療你的人
+         */
         BY("heal.by"),
+        /**
+         * Console used the command without naming a player.
+         * <br>console 沒有指定玩家。
+         */
         PLAYERS_ONLY("heal.players-only");
 
         // Shared by all constants; volatile for Folia's region threads
@@ -55,6 +71,9 @@ public final class EnumHeal {
         /**
          * Throws if the default language lacks any key (caught at startup).
          * <br>預設語言缺任何一個 key 就拋出例外（開服時就會發現）。
+         *
+         * @param m texts of this command's namespace / 這個指令 namespace 的文本
+         * @throws IllegalStateException if a key is missing / 缺 key 時
          */
         static void init(Messages m) {
             for (Msg msg : values()) {
@@ -65,6 +84,13 @@ public final class EnumHeal {
             messages = m;
         }
 
+        /**
+         * Converts this text into the receiver's language and sends it.
+         * <br>把這段文本轉成接收者的語言並送出。
+         *
+         * @param to   receiver; its language is used / 接收者，用他的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         */
         void send(Audience to, Object... args) {
             messages.send(to, key, args);
         }
@@ -75,6 +101,8 @@ public final class EnumHeal {
     /**
      * Called once from onEnable: registers every .yml in lang/enum-heal/ and checks each Msg key.
      * <br>onEnable 呼叫一次：讀 lang/enum-heal/ 的所有 .yml，並檢查 Msg 的每個 key。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public EnumHeal(Plugin plugin) {
         this.plugin = plugin;
@@ -82,6 +110,12 @@ public final class EnumHeal {
             .registerResources(plugin.getClass(), "lang/enum-heal"));
     }
 
+    /**
+     * Builds the {@code /enum-heal [player]} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /enum-heal [player]} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("enum-heal")
             .requires(src -> src.getSender().hasPermission("i18ntest.enum.heal"))
@@ -107,6 +141,13 @@ public final class EnumHeal {
             .build();
     }
 
+    /**
+     * Heals on the target's own scheduler, then tells both sides.
+     * <br>交給目標玩家的排程器治療，完成後通知雙方。
+     *
+     * @param healer who ran the command / 執行指令的人
+     * @param target who gets healed / 被治療的玩家
+     */
     private void heal(CommandSender healer, Player target) {
         // Folia: use the target's own scheduler; send messages after healing is done
         // Folia：交給目標玩家自己的排程器；治療完成後才送訊息

@@ -36,6 +36,8 @@ public final class JsonHeal {
     /**
      * Called once from onEnable: registers every .json in lang/json-heal/.
      * <br>onEnable 呼叫一次：讀 lang/json-heal/ 的所有 .json。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public JsonHeal(Plugin plugin) {
         this.plugin = plugin;
@@ -43,6 +45,12 @@ public final class JsonHeal {
             .registerResources(plugin.getClass(), "lang/json-heal");
     }
 
+    /**
+     * Builds the {@code /json-heal [player]} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /json-heal [player]} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("json-heal")
             .requires(src -> src.getSender().hasPermission("i18ntest.json.heal"))
@@ -68,6 +76,13 @@ public final class JsonHeal {
             .build();
     }
 
+    /**
+     * Heals on the target's own scheduler, then tells both sides.
+     * <br>交給目標玩家的排程器治療，完成後通知雙方。
+     *
+     * @param healer who ran the command / 執行指令的人
+     * @param target who gets healed / 被治療的玩家
+     */
     private void heal(CommandSender healer, Player target) {
         // Folia: change the player only on that player's region thread, via the player's scheduler.
         // Messages are sent after healing is done.

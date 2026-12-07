@@ -21,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * （各自的類別、語言檔資料夾、namespace、權限），打開一個檔案就能看到那個指令的完整寫法。
  *
  * <table>
+ *   <caption>Commands / 指令</caption>
  *   <tr><th>Feature / 功能</th><th>JSON style (json/)</th><th>enum style (enums/)</th></tr>
  *   <tr><td>Kill a player + multilingual death message / 殺死玩家＋多語系死亡公告</td>
  *       <td>/json-kill &lt;player&gt;</td><td>/enum-kill &lt;player&gt;</td></tr>

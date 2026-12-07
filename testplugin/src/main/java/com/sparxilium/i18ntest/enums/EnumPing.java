@@ -36,10 +36,31 @@ public final class EnumPing {
      * <br>這個指令用到的所有文本。
      */
     private enum Msg {
-        // {0} = player / 玩家, {1} = milliseconds / 毫秒
+        /**
+         * Below 80 ms: "{0}: {1} ms (good)"
+         * <br>低於 80 毫秒：「{0} 的延遲：{1} 毫秒（良好）」
+         * <br>{0} = player / 玩家
+         * <br>{1} = milliseconds / 毫秒
+         */
         GOOD("ping.good"),
+        /**
+         * 80–199 ms: "{0}: {1} ms (fair)"
+         * <br>80–199 毫秒：「{0} 的延遲：{1} 毫秒（普通）」
+         * <br>{0} = player / 玩家
+         * <br>{1} = milliseconds / 毫秒
+         */
         OK("ping.ok"),
+        /**
+         * 200 ms or more: "{0}: {1} ms (laggy)"
+         * <br>200 毫秒以上：「{0} 的延遲：{1} 毫秒（延遲偏高）」
+         * <br>{0} = player / 玩家
+         * <br>{1} = milliseconds / 毫秒
+         */
         BAD("ping.bad"),
+        /**
+         * Console used the command without naming a player.
+         * <br>console 沒有指定玩家。
+         */
         PLAYERS_ONLY("ping.players-only");
 
         // Shared by all constants; volatile for Folia's region threads
@@ -54,6 +75,9 @@ public final class EnumPing {
         /**
          * Throws if the default language lacks any key (caught at startup).
          * <br>預設語言缺任何一個 key 就拋出例外（開服時就會發現）。
+         *
+         * @param m texts of this command's namespace / 這個指令 namespace 的文本
+         * @throws IllegalStateException if a key is missing / 缺 key 時
          */
         static void init(Messages m) {
             for (Msg msg : values()) {
@@ -64,6 +88,13 @@ public final class EnumPing {
             messages = m;
         }
 
+        /**
+         * Converts this text into the receiver's language and sends it.
+         * <br>把這段文本轉成接收者的語言並送出。
+         *
+         * @param to   receiver; its language is used / 接收者，用他的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         */
         void send(Audience to, Object... args) {
             messages.send(to, key, args);
         }
@@ -72,12 +103,20 @@ public final class EnumPing {
     /**
      * Called once from onEnable: registers every .yml in lang/enum-ping/ and checks each Msg key.
      * <br>onEnable 呼叫一次：讀 lang/enum-ping/ 的所有 .yml，並檢查 Msg 的每個 key。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public EnumPing(Plugin plugin) {
         Msg.init(EssentialsI18NProvider.get().namespace("enum-ping")
             .registerResources(plugin.getClass(), "lang/enum-ping"));
     }
 
+    /**
+     * Builds the {@code /enum-ping [player]} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /enum-ping [player]} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("enum-ping")
             .requires(src -> src.getSender().hasPermission("i18ntest.enum.ping"))
@@ -103,6 +142,13 @@ public final class EnumPing {
             .build();
     }
 
+    /**
+     * Shows the target's latency to the viewer, in the viewer's language.
+     * <br>用查看者的語言，顯示目標玩家的延遲。
+     *
+     * @param viewer who asked / 查詢的人
+     * @param target whose latency / 要查的玩家
+     */
     private void show(CommandSender viewer, Player target) {
         int ping = target.getPing();
         // Pick the constant by latency

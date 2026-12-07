@@ -47,25 +47,53 @@ public final class EnumMenu implements Listener {
      * <br>這個選單用到的所有文本。
      */
     private enum Msg {
+        /** Menu title. / 選單標題。 */
         TITLE("title"),
+        /** Spawn button name. / 出生點按鈕名稱。 */
         SPAWN_NAME("button.spawn.name"),
+        /** Spawn button description. / 出生點按鈕說明。 */
         SPAWN_LORE("button.spawn.lore"),
+        /** Heal button name. / 治療按鈕名稱。 */
         HEAL_NAME("button.heal.name"),
+        /** Heal button description. / 治療按鈕說明。 */
         HEAL_LORE("button.heal.lore"),
+        /** Ping button name. / 延遲按鈕名稱。 */
         PING_NAME("button.ping.name"),
-        // {0} = current latency / 目前延遲
+        /**
+         * Ping button description: "Current: {0} ms"
+         * <br>延遲按鈕說明：「目前：{0} 毫秒」
+         * <br>{0} = current latency / 目前延遲
+         */
         PING_LORE("button.ping.lore"),
+        /** Language button name. / 語言按鈕名稱。 */
         LANGUAGE_NAME("button.language.name"),
-        // {0} = current language / 目前語言
+        /**
+         * Language button description: "Current: {0}"
+         * <br>語言按鈕說明：「目前：{0}」
+         * <br>{0} = current language / 目前語言
+         */
         LANGUAGE_LORE("button.language.lore"),
+        /** Close button name. / 關閉按鈕名稱。 */
         CLOSE_NAME("button.close.name"),
+        /** Close button description. / 關閉按鈕說明。 */
         CLOSE_LORE("button.close.lore"),
+        /** After teleporting to spawn. / 傳送到出生點後。 */
         TELEPORTED("feedback.teleported"),
+        /** After healing. / 治療後。 */
         HEALED("feedback.healed"),
-        // {0} = current latency / 目前延遲
+        /**
+         * "Your ping is {0} ms."
+         * <br>「你目前的延遲是 {0} 毫秒。」
+         * <br>{0} = current latency / 目前延遲
+         */
         YOUR_PING("feedback.ping"),
-        // {0} = current language / 目前語言
+        /**
+         * "Your language is {0}. Use /lang to change it."
+         * <br>「你目前的語言是 {0}，可用 /lang 更改。」
+         * <br>{0} = current language / 目前語言
+         */
         YOUR_LANGUAGE("feedback.language"),
+        /** Console tried to open the menu. / console 嘗試開啟選單。 */
         PLAYERS_ONLY("feedback.players-only");
 
         // Shared by all constants; volatile for Folia's region threads
@@ -80,6 +108,9 @@ public final class EnumMenu implements Listener {
         /**
          * Throws if the default language lacks any key (caught at startup).
          * <br>預設語言缺任何一個 key 就拋出例外（開服時就會發現）。
+         *
+         * @param m texts of this command's namespace / 這個指令 namespace 的文本
+         * @throws IllegalStateException if a key is missing / 缺 key 時
          */
         static void init(Messages m) {
             for (Msg msg : values()) {
@@ -93,15 +124,33 @@ public final class EnumMenu implements Listener {
         /**
          * The language actually used for {@code who} (/lang choice → client language → server default).
          * <br>對方實際使用的語言（/lang 自選 → 客戶端語言 → 伺服器預設）。
+         *
+         * @param who the player or console / 玩家或 console
+         * @return a locale such as {@code zh_tw} / 語言代碼，例如 {@code zh_tw}
          */
         static String localeOf(Audience who) {
             return messages.i18n().localeOf(who);
         }
 
+        /**
+         * Converts this text into the receiver's language and sends it.
+         * <br>把這段文本轉成接收者的語言並送出。
+         *
+         * @param to   receiver; its language is used / 接收者，用他的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         */
         void send(Audience to, Object... args) {
             messages.send(to, key, args);
         }
 
+        /**
+         * Only converts, does not send: for item names, menu titles or a per-viewer loop.
+         * <br>只轉換、不送出：用在物品名稱、選單標題，或逐一發給每個人的迴圈。
+         *
+         * @param to   whose language to use / 用誰的語言
+         * @param args values for {0}, {1}… in order / 依序代入 {0}、{1}… 的值
+         * @return the converted text / 轉換後的文字
+         */
         Component component(Audience to, Object... args) {
             return messages.component(to, key, args);
         }
@@ -173,6 +222,15 @@ public final class EnumMenu implements Listener {
         final Msg name;
         final Msg lore;
 
+        /**
+         * Each constant passes its slot, icon and two texts here.
+         * <br>每個常數在這裡傳入位置、圖示與兩段文本。
+         *
+         * @param slot position in the chest, 0–26 / 在箱子裡的位置，0–26
+         * @param icon item shown / 顯示的物品
+         * @param name text for the item name / 物品名稱的文本
+         * @param lore text for the description / 說明文字的文本
+         */
         Button(int slot, Material icon, Msg name, Msg lore) {
             this.slot = slot;
             this.icon = icon;
@@ -183,12 +241,17 @@ public final class EnumMenu implements Listener {
         /**
          * What happens on click; each constant implements it.
          * <br>點擊時做什麼：每個常數各自實作。
+         *
+         * @param p who clicked / 點擊的玩家
          */
         abstract void click(Player p);
 
         /**
          * Values for {0}, {1}… in the description; none by default, buttons that need them override this.
          * <br>說明文字的 {0}、{1}…；預設沒有參數，需要的按鈕自己覆寫。
+         *
+         * @param p who opened the menu / 開啟選單的玩家
+         * @return values in order / 依序的值
          */
         Object[] loreArgs(Player p) {
             return new Object[0];
@@ -198,12 +261,20 @@ public final class EnumMenu implements Listener {
     /**
      * Called once from onEnable: registers every .yml in lang/enum-menu/ and checks each Msg key.
      * <br>onEnable 呼叫一次：讀 lang/enum-menu/ 的所有 .yml，並檢查 Msg 的每個 key。
+     *
+     * @param plugin this plugin, used to load the language files from its jar / 本插件，用來從 jar 讀語言檔
      */
     public EnumMenu(Plugin plugin) {
         Msg.init(EssentialsI18NProvider.get().namespace("enum-menu")
             .registerResources(plugin.getClass(), "lang/enum-menu"));
     }
 
+    /**
+     * Builds the {@code /enum-menu} command; registered in the COMMANDS lifecycle event.
+     * <br>建立 {@code /enum-menu} 指令；在 COMMANDS 生命週期事件裡註冊。
+     *
+     * @return the command node / 指令節點
+     */
     public LiteralCommandNode<CommandSourceStack> command() {
         return Commands.literal("enum-menu")
             .requires(src -> src.getSender().hasPermission("i18ntest.enum.menu"))
@@ -221,6 +292,8 @@ public final class EnumMenu implements Listener {
     /**
      * Rebuilt on every open in the player's current language.
      * <br>每次開啟都依玩家目前的語言重新建立。
+     *
+     * @param player who opens it / 開啟的玩家
      */
     private void open(Player player) {
         Holder holder = new Holder();
@@ -240,6 +313,12 @@ public final class EnumMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    /**
+     * Runs the clicked button; blocks taking items.
+     * <br>執行被點的按鈕；禁止拿走物品。
+     *
+     * @param event the click event / 點擊事件
+     */
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         // Recognise this menu by its InventoryHolder, not by its title (the title differs per language)
@@ -261,6 +340,12 @@ public final class EnumMenu implements Listener {
         }
     }
 
+    /**
+     * Blocks dragging items into or out of the menu.
+     * <br>禁止在選單裡拖曳物品。
+     *
+     * @param event the drag event / 拖曳事件
+     */
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
         if (event.getInventory().getHolder() instanceof Holder) {
