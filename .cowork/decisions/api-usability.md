@@ -33,11 +33,12 @@ B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 
 | 方案 | 指令 | 程式位置（`testplugin/src/main/java/com/sparxilium/i18ntest/`） |
 |------|------|------|
 | B enum | `/i18nenum` | `enumstyle/Msg.java`、`EnumStyleCommand.java` |
-| C fluent | `/i18nfluent` | `fluent/Message.java`、`FluentStyleCommand.java` |
-| D 介面 | `/i18ninterface` | `iface/Key.java`、`TestMessages.java`、`MessageBinder.java`、`InterfaceStyleCommand.java` |
 | F 型別化常數（LuckPerms） | `/i18ntyped` | `typed/Args0～2.java`、`TypedTexts.java`、`TestMessage.java`、`TypedStyleCommand.java` |
 
 這些輔助類別都只用公開 API 寫在使用端；若決定採用，可以把對應的類別移進 API。
+
+2026-12-07 使用者決定「只留下 A、B、LuckPerms 三種給我參考，其他先移除」：C（`/i18nfluent`）與 D（`/i18ninterface`）已從 I18NTest 刪除，
+程式可從 commit `7a575fe` 取回；下面保留它們的說明供比較。目前 I18NTest 有 `/i18ntest`（A）、`/i18nenum`（B）、`/i18ntyped`（F）。
 
 ### B：enum 列出 key
 ```java
@@ -66,14 +67,14 @@ Msg.WELCOME.send(sender, sender.getName());
 - 優點：key 打錯字會編譯失敗；IDE 可補全、找使用處；啟動時檢查語言檔漏寫。
 - 缺點：key 要在 enum 與 YAML 兩邊維護；參數個數與型別仍不檢查。
 
-### C：流暢（fluent）寫法
+### C：流暢（fluent）寫法（已從 I18NTest 移除）
 ```java
 Message.of(msg, "menu.footer").arg(1).arg(3).sendTo(sender);
 ```
 - 優點：參數多時逐一列出，比 varargs 清楚；之後要加具名參數（`.arg("page", 1)`）也容易擴充。
 - 缺點：比方案 A 長，每次多建一個物件；key 仍是字串。
 
-### D：介面描述訊息（Proxy 自動實作）
+### D：介面描述訊息（Proxy 自動實作）（已從 I18NTest 移除）
 ```java
 interface TestMessages {
     @Key("welcome")     void welcome(Audience to, String playerName);
@@ -149,5 +150,7 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
   `Msg.init` 與 `MessageBinder.bind` 的啟動檢查通過（0 error）；缺 key 時會讓 I18NTest 啟動失敗，此情況未實測。
 - 方案 F（2026-12-07）：`/i18ntyped` 的 welcome、`menu`（組合訊息，一則兩行）、`echo` 在 zh_tw bot 正確，`menu` 在 en_us bot 為英文；
   `broadcast` 兩個 bot 各自語言；啟動 0 error；其他三種寫法照常可用。
+- 移除 C、D 後（2026-12-07）：啟動 0 error；zh_tw bot 執行 `/i18ntest menu`、`/i18nenum menu`、`/i18ntyped menu` 都正確，
+  `/i18nfluent`、`/i18ninterface` 回應 Unknown command。
 - **未驗證**：Velocity 端沒有使用 API 的測試插件，`Audience` 判斷只以 bytecode 確認 `Identity.UUID` pointer 存在。
 - 測試後已移除 bot、停止兩個 instance；bot 的 LuckPerms 權限（`i18ntest.use`、`essentialsi18n.lang`）留在測試 DB。
