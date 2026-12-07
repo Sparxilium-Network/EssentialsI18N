@@ -9,18 +9,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 
 /**
- * 方案 F（參考 LuckPerms 的 {@code Message.java}）：每則訊息是一個帶型別的常數，
+ * typed 版（參考 LuckPerms 的 {@code Message.java}）：每則訊息是一個帶型別的常數，
  * 參數個數與型別由編譯器檢查，不用反射。文本仍放在語言檔，這裡只宣告 key 與參數型別。
  *
  * <pre>{@code
- * TestMessage.HELLO.send(sender, "Steve");   // 參數必須是 String
- * TestMessage.MENU.send(sender, 1, 3);       // 參數必須是 (Integer, Integer)，傳錯型別或個數會編譯失敗
- * Component line = TestMessage.KILL.build(viewer, killer, victim);   // 先轉換
+ * TypedMessage.HELLO.send(sender, "Steve");   // 參數必須是 String
+ * TypedMessage.MENU.send(sender, 1, 3);       // 參數必須是 (Integer, Integer)，傳錯型別或個數會編譯失敗
+ * Component line = TypedMessage.KILL.build(viewer, killer, victim);   // 先轉換
  * viewer.sendMessage(line);                                           // 再送出
  * }</pre>
  */
 // 介面裡的欄位自動是 public static final，所以這裡每一行都是一個常數
-public interface TestMessage {
+public interface TypedMessage {
     // 語言檔 "hello": "Hello world, {player}!"，有一個字串參數 → Args1<String>，參數名稱 player
     Args1<String> HELLO = args1("hello", "player");
     // "kill": "{killer} killed {victim}"：兩個字串參數，依序是 killer、victim

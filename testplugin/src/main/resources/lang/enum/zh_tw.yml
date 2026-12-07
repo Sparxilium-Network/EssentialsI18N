@@ -1,0 +1,10 @@
+# /i18nenum 的預設文本（繁體中文）。key 必須和 en_us.yml 一致。
+# 位置參數可以換位置，但編號要對應同一個參數：{1} 一樣是受害者、{0} 一樣是兇手。
+
+hello: "<aqua>[Enum] 哈囉世界，<white>{0}</white>！"
+
+kill: "<red>{1}</red> <gray>被</gray> <red>{0}</red> <gray>殺死了</gray>"
+
+menu:
+  title: "<aqua><bold>Enum 選單"
+  footer: "<gray>第 {0} 頁，共 {1} 頁"

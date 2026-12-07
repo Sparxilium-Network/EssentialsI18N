@@ -8,7 +8,7 @@
 | `essentialsi18n.admin`（`/i18n`） | `default: op` | `default: false` |
 | `essentialsi18n.*` | `default: op` | `default: false` |
 | `/vlang` | `Tristate != FALSE`（未設定也允許） | `hasPermission` |
-| I18NTest `i18ntest.use` | `default: true` | `default: false` |
+| I18NTest `i18ntest.use`（2026-12-07 拆成 `i18ntest.json`／`.enum`／`.typed`） | `default: true` | `default: false` |
 
 - OP 也不會自動擁有，必須用權限插件授權。要讓所有玩家可選語言，把 `essentialsi18n.lang` 給 default 群組。
 - 例外：Paper 的 console／RCON。Bukkit console 只算 OP，拿不到 `default: false` 的權限，會導致伺服器管理端無法 `/i18n`；因此 `allowed()` 對 `ConsoleCommandSender`、`RemoteConsoleCommandSender` 放行。指令方塊不放行。Velocity console 本來就擁有所有權限，不需處理。

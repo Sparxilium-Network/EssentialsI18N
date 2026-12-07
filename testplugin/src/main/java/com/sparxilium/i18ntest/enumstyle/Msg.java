@@ -7,12 +7,12 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
 /**
- * 方案 B：用 enum 列出插件所有的 key。打錯字會編譯失敗，IDE 可以補全、找出所有使用處。
+ * enum 版：用 enum 列出插件所有的 key。打錯字會編譯失敗，IDE 可以補全、找出所有使用處。
  * {@link #init(Messages)} 會檢查每個 key 在預設語言都有文本，語言檔漏寫時啟動就失敗。
  */
 public enum Msg {
     // 每個 enum 常數對應語言檔裡的一個 key。程式裡寫 Msg.HELLO，打成 Msg.HELO 會直接編譯失敗；
-    // 若直接寫字串 "helo"，要到執行時才會發現（畫面上顯示 i18ntest:helo）。
+    // 若直接寫字串 "helo"，要到執行時才會發現（畫面上顯示 i18nenum:helo）。
     HELLO("hello"),
     KILL("kill"),
     MENU_TITLE("menu.title"),
@@ -37,7 +37,7 @@ public enum Msg {
         for (Msg msg : values()) {
             // raw：取未代入參數的原始文本；Optional 為空表示預設語言沒有這個 key
             if (m.raw(def, msg.key).isEmpty()) {
-                // 啟動時就失敗，比玩家看到 i18ntest:xxx 才發現好
+                // 啟動時就失敗，比玩家看到 i18nenum:xxx 才發現好
                 throw new IllegalStateException("Missing default text: " + m.namespace() + ":" + msg.key);
             }
         }
@@ -45,10 +45,10 @@ public enum Msg {
         messages = m;
     }
 
-    // 用法：Msg.HELLO.send(sender, Arg.of("player", name))
-    // Object... args：參數個數、名稱與型別都不受檢查（這是方案 B 的限制，方案 F 會檢查）
+    // 用法：Msg.HELLO.send(sender, name)
+    // Object... args：參數個數與型別不受檢查（這是 enum 版的限制，typed 版會檢查）
     public void send(Audience to, Object... args) {
-        // 轉給方案 A 的 Messages.send，自動依 to 的語言送出
+        // 轉給 Messages.send，自動依 to 的語言送出
         messages.send(to, key, args);
     }
 

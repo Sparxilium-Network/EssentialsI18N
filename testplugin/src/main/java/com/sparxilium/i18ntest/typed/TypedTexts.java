@@ -19,12 +19,12 @@ public final class TypedTexts {
     }
 
     /**
-     * @param holder 宣告訊息常數的類別（例如 {@link TestMessage}）。Java 要到第一次使用時才會建立介面的常數，
+     * @param holder 宣告訊息常數的類別（例如 {@link TypedMessage}）。Java 要到第一次使用時才會建立介面的常數，
      *               所以這裡先強制載入，才能檢查到所有 key。
      */
     public static void init(Messages m, Class<?> holder) {
         // Class.forName(…, true, …)：第二個參數 true 表示「載入並初始化」。
-        // 初始化 TestMessage 時會執行 HELLO = args1("hello") 等每一行，KEYS 才會被填滿。
+        // 初始化 TypedMessage 時會執行 HELLO = args1("hello") 等每一行，KEYS 才會被填滿。
         // 如果省略這一步，KEYS 是空的，下面的檢查什麼都不會檢查就直接通過。
         try {
             Class.forName(holder.getName(), true, holder.getClassLoader());
@@ -48,8 +48,8 @@ public final class TypedTexts {
         return to -> messages.component(to, key);
     }
 
-    // <A0>：型別由宣告處決定。TestMessage 寫 Args1<String> HELLO = args1("hello", "player")，A0 就是 String。
-    // name0：語言檔裡的參數名稱。名稱只在這裡寫一次，呼叫端只傳值（TestMessage.HELLO.send(sender, name)），
+    // <A0>：型別由宣告處決定。TypedMessage 寫 Args1<String> HELLO = args1("hello", "player")，A0 就是 String。
+    // name0：語言檔裡的參數名稱。名稱只在這裡寫一次，呼叫端只傳值（TypedMessage.HELLO.send(sender, name)），
     // 所以呼叫端不會打錯名稱；Arg.of 會在類別載入時就檢查名稱格式。
     static <A0> Args1<A0> args1(String key, String name0) {
         KEYS.add(key);

@@ -19,8 +19,15 @@ dependencies:
       # 讓本插件看得到 EssentialsI18N 的類別（API 在它的 jar 裡；本插件編譯時用 provided，不打包 API）
       join-classpath: true
 
+# 三種寫法各自一個權限，可以分開開放。
+# default: false：預設沒有人有，連 OP 也要另外給（例如 LuckPerms：lp user <名稱> permission set i18ntest.json true）
 permissions:
-  i18ntest.use:
-    description: Allows /i18ntest, /i18nenum and /i18ntyped
-    # false：預設沒有人有，連 OP 也要另外給（例如 LuckPerms：lp user <名稱> permission set i18ntest.use true）
+  i18ntest.json:
+    description: Allows /i18njson
+    default: false
+  i18ntest.enum:
+    description: Allows /i18nenum
+    default: false
+  i18ntest.typed:
+    description: Allows /i18ntyped
     default: false

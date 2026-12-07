@@ -1,6 +1,6 @@
 {
-  "hello": "<gold>哈囉世界，<white>{player}</white>！",
+  "hello": "<gold>[JSON] 哈囉世界，<white>{player}</white>！",
   "kill": "<red>{victim}</red> <gray>被</gray> <red>{killer}</red> <gray>殺死了</gray>",
-  "menu.title": "<gold><bold>測試選單",
+  "menu.title": "<gold><bold>JSON 選單",
   "menu.footer": "<gray>第 {page} 頁，共 {total} 頁"
 }

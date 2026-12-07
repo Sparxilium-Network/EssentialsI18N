@@ -33,7 +33,7 @@ B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 
 | 方案 | 指令 | 程式位置（`testplugin/src/main/java/com/sparxilium/i18ntest/`） |
 |------|------|------|
 | B enum | `/i18nenum` | `enumstyle/Msg.java`、`EnumStyleCommand.java` |
-| F 型別化常數（LuckPerms） | `/i18ntyped` | `typed/Args0～2.java`、`TypedTexts.java`、`TestMessage.java`、`TypedStyleCommand.java` |
+| F 型別化常數（LuckPerms） | `/i18ntyped` | `typed/Args0～2.java`、`TypedTexts.java`、`TypedMessage.java`（原 `TestMessage.java`）、`TypedStyleCommand.java` |
 
 這些輔助類別都只用公開 API 寫在使用端；若決定採用，可以把對應的類別移進 API。
 
@@ -42,6 +42,20 @@ B、C、D 依使用者要求「做出三個版本在測試插件」，實作在 
 同日使用者要求「指令都先做成只有 hello world <player>，還有一 menu 方便參考」：三個指令都只剩
 無參數（`hello`：「Hello world, 玩家!」）與 `menu`（`menu.title` + `menu.footer` 兩個參數）；語言檔只剩這三個 key。
 先前的 help、echo、broadcast、`<key>`、only-english 等測試項目已移除（實測紀錄仍保留在下方）。
+
+### 三種寫法完全分離（2026-12-07）
+使用者要求：「三種能不能完全分離，例如 i18nenum、i18ntype、i18njson，不要共用任何東西，方便評估」。
+`/i18ntest` 改名為 `/i18njson`，主類別 `I18nTestPlugin` 只負責呼叫各自的 `init` 與註冊指令：
+| 指令 | package | namespace | 語言檔 | 參數 | 權限 |
+|------|---------|-----------|--------|------|------|
+| `/i18njson` | `jsonstyle/JsonStyleCommand.java` | `i18njson` | `lang/json/*.json` | 具名 `{player}`，呼叫端 `Arg.of` | `i18ntest.json` |
+| `/i18nenum` | `enumstyle/` | `i18nenum` | `lang/enum/*.yml` | 位置 `{0}`（中文以 `{1} 被 {0}` 調換順序） | `i18ntest.enum` |
+| `/i18ntyped` | `typed/` | `i18ntyped` | `lang/typed/*.yml` | 具名 `{player}`，名稱寫在 `TypedMessage` 宣告 | `i18ntest.typed` |
+- 三者各有 hello、`menu`、`kill <victim>`；文本加上 `[JSON]`／`[Enum]`／`[Typed]` 或不同顏色，方便分辨來源。
+- `i18ntest.use` 已移除，改成三個權限，都是 `default: false`。
+- 驗證（essentialsi18n-b）：啟動 0 error；Tw bot `/i18njson`、`/i18nenum`、`/i18ntyped menu` 為各自中文；
+  En bot 執行三種 `kill`，En 收到「EI18N_En killed …」，Tw 收到「… 被 EI18N_En 殺死了」；`/i18ntest` 已是 Unknown command。
+  bot 的 LuckPerms 權限已改成三個新權限（`i18ntest.use` 已 unset）。
 
 ### B：enum 列出 key
 ```java
