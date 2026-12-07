@@ -14,14 +14,15 @@ import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
 /**
- * 讀取插件 jar（或開發時的 classes 資料夾）內 {@code <directory>/<語言代碼>.yml} 的語言檔。
+ * 讀取插件 jar（或開發時的 classes 資料夾）內 {@code <directory>/<語言代碼>.yml} 或 {@code .json} 的語言檔。
+ * 同一語言同時有 .yml 與 .json 時拋出例外，避免不知道哪個生效。
  * 直接從 anchor 類別所在的 jar 讀取，不經 ClassLoader，避免讀到其他插件 jar 中同名的檔案。
  */
 public final class LangResources {
     private LangResources() {
     }
 
-    /** @param locales 為空時自動找出所有檔名是語言代碼的 .yml；否則只讀這些語言，缺檔時拋出例外 */
+    /** @param locales 為空時自動找出所有檔名是語言代碼的 .yml／.json；否則只讀這些語言，缺檔時拋出例外 */
     public static Map<String, Map<String, String>> load(Class<?> anchor, String directory, String... locales) {
         String dir = directory.replace('\\', '/').replaceAll("^/+|/+$", "");
         Path source = codeSource(anchor);
@@ -38,7 +39,7 @@ public final class LangResources {
                     String loc = Locales.requireLocale(locale);
                     String file = files.get(loc);
                     if (file == null) {
-                        throw new IllegalArgumentException("Missing language file " + dir + "/" + loc + ".yml in " + source.getFileName());
+                        throw new IllegalArgumentException("Missing language file " + dir + "/" + loc + ".yml or .json in " + source.getFileName());
                     }
                     wanted.put(loc, file);
                 }
@@ -91,27 +92,42 @@ public final class LangResources {
 
     private static void put(Map<String, String> out, String dir, String name) {
         String prefix = dir + "/";
-        if (!name.startsWith(prefix) || !name.endsWith(".yml")) {
+        if (!name.startsWith(prefix)) {
             return;
         }
-        String base = name.substring(prefix.length(), name.length() - 4);
+        String file = name.substring(prefix.length());
+        String base;
+        if (file.endsWith(".yml")) {
+            base = file.substring(0, file.length() - 4);
+        } else if (file.endsWith(".json")) {
+            base = file.substring(0, file.length() - 5);
+        } else {
+            return;
+        }
         if (base.contains("/")) {
             return;
         }
         String locale = Locales.normalize(base);
         if (locale != null) {
-            out.put(locale, name);
+            String previous = out.putIfAbsent(locale, name);
+            if (previous != null) {
+                throw new IllegalArgumentException("Both " + previous + " and " + name + " define locale " + locale);
+            }
         }
     }
 
     private static Map<String, String> read(Path source, String name) throws IOException {
         if (Files.isDirectory(source)) {
             try (InputStream in = Files.newInputStream(source.resolve(name))) {
-                return YamlTexts.parse(in);
+                return parse(name, in);
             }
         }
         try (JarFile jar = new JarFile(source.toFile()); InputStream in = jar.getInputStream(jar.getJarEntry(name))) {
-            return YamlTexts.parse(in);
+            return parse(name, in);
         }
+    }
+
+    private static Map<String, String> parse(String name, InputStream in) {
+        return name.endsWith(".json") ? JsonTexts.parse(in) : YamlTexts.parse(in);
     }
 }

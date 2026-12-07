@@ -14,6 +14,7 @@ public enum Msg {
     // 每個 enum 常數對應語言檔裡的一個 key。程式裡寫 Msg.HELLO，打成 Msg.HELO 會直接編譯失敗；
     // 若直接寫字串 "helo"，要到執行時才會發現（畫面上顯示 i18ntest:helo）。
     HELLO("hello"),
+    KILL("kill"),
     MENU_TITLE("menu.title"),
     MENU_FOOTER("menu.footer");
 
@@ -44,8 +45,8 @@ public enum Msg {
         messages = m;
     }
 
-    // 用法：Msg.HELLO.send(sender, name)
-    // Object... args：參數個數與型別不受檢查（這是方案 B 的限制，方案 F 會檢查）
+    // 用法：Msg.HELLO.send(sender, Arg.of("player", name))
+    // Object... args：參數個數、名稱與型別都不受檢查（這是方案 B 的限制，方案 F 會檢查）
     public void send(Audience to, Object... args) {
         // 轉給方案 A 的 Messages.send，自動依 to 的語言送出
         messages.send(to, key, args);

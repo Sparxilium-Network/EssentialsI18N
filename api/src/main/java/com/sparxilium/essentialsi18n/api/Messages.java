@@ -32,10 +32,12 @@ public interface Messages {
     Messages registerDefaults(String locale, Map<String, String> texts);
 
     /**
-     * 從 jar 內的資源資料夾註冊預設文本：{@code <directory>/<語言代碼>.yml}，例如
-     * {@code lang/en_us.yml}、{@code lang/zh_tw.yml}。格式見 {@link I18n#registerDefaults(String, String, java.io.InputStream)}。
+     * 從 jar 內的資源資料夾註冊預設文本：{@code <directory>/<語言代碼>.yml} 或 {@code .json}，例如
+     * {@code lang/en_us.json}、{@code lang/zh_tw.yml}。YAML 格式見 {@link I18n#registerDefaults(String, String, java.io.InputStream)}；
+     * JSON 為 {@code {"key": "文本", "menu.title": "文本"}}，可寫平面的點號 key 或巢狀物件，陣列以換行接成一段文本。
      *
-     * <p>會自動找出資料夾內所有檔名為語言代碼的 {@code .yml}；檔名不是語言代碼的檔案會略過。
+     * <p>會自動找出資料夾內所有檔名為語言代碼的 {@code .yml}／{@code .json}；檔名不是語言代碼的檔案會略過。
+     * 同一語言同時有 .yml 與 .json 時拋出例外。
      *
      * @param anchor    插件 jar 內的任一類別（通常是主類別），用來找到 jar 與 ClassLoader
      * @param directory 資源資料夾，例如 {@code "lang"}

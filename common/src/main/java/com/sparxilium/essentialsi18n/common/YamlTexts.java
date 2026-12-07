@@ -31,6 +31,11 @@ public final class YamlTexts {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Invalid YAML: " + e.getMessage(), e);
         }
+        return flatten(root);
+    }
+
+    /** 把解析結果（Map／List／純量）攤平成 key → 文本；YAML 與 JSON 語言檔共用。 */
+    static Map<String, String> flatten(Object root) {
         Map<String, String> out = new LinkedHashMap<>();
         if (root == null) {
             return out;

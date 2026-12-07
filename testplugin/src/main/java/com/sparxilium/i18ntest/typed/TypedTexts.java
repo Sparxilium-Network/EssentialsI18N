@@ -1,5 +1,6 @@
 package com.sparxilium.i18ntest.typed;
 
+import com.sparxilium.essentialsi18n.api.Arg;
 import com.sparxilium.essentialsi18n.api.Messages;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,14 +48,19 @@ public final class TypedTexts {
         return to -> messages.component(to, key);
     }
 
-    // <A0>：型別由宣告處決定。TestMessage 寫 Args1<String> HELLO = args1("hello")，A0 就是 String
-    static <A0> Args1<A0> args1(String key) {
+    // <A0>：型別由宣告處決定。TestMessage 寫 Args1<String> HELLO = args1("hello", "player")，A0 就是 String。
+    // name0：語言檔裡的參數名稱。名稱只在這裡寫一次，呼叫端只傳值（TestMessage.HELLO.send(sender, name)），
+    // 所以呼叫端不會打錯名稱；Arg.of 會在類別載入時就檢查名稱格式。
+    static <A0> Args1<A0> args1(String key, String name0) {
         KEYS.add(key);
-        return (to, a0) -> messages.component(to, key, a0);
+        Arg.of(name0, null); // 啟動時就檢查名稱格式，不等到第一次送出
+        return (to, a0) -> messages.component(to, key, Arg.of(name0, a0));
     }
 
-    static <A0, A1> Args2<A0, A1> args2(String key) {
+    static <A0, A1> Args2<A0, A1> args2(String key, String name0, String name1) {
         KEYS.add(key);
-        return (to, a0, a1) -> messages.component(to, key, a0, a1);
+        Arg.of(name0, null);
+        Arg.of(name1, null);
+        return (to, a0, a1) -> messages.component(to, key, Arg.of(name0, a0), Arg.of(name1, a1));
     }
 }

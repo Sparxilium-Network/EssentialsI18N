@@ -1,9 +1,0 @@
-# I18NTest 預設文本（繁體中文）。
-# 玩家語言是 zh_tw 時用這裡的文本；這裡沒有的 key 會回退到伺服器預設語言（en_us）。
-# key 必須和 en_us.yml 一致；{0} {1} 的順序可以依中文語序調整位置，但編號要對應同一個參數。
-
-hello: "<gold>哈囉世界，<white>{0}</white>！"
-
-menu:
-  title: "<gold><bold>測試選單"
-  footer: "<gray>第 {0} 頁，共 {1} 頁"

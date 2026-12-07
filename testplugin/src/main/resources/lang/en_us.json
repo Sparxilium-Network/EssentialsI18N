@@ -1,0 +1,6 @@
+{
+  "hello": "<gold>Hello world, <white>{player}</white>!",
+  "kill": "<red>{killer}</red> <gray>killed</gray> <red>{victim}</red>",
+  "menu.title": "<gold><bold>Test menu",
+  "menu.footer": "<gray>Page {page} of {total}"
+}

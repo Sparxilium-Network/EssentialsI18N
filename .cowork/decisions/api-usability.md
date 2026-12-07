@@ -124,10 +124,23 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
 - Adventure 原生的 `Component.translatable` + `GlobalTranslator`（adventure-text-minimessage 5.2.0 內有 `MiniMessageTranslationStore`）
   依客戶端語言翻譯，不知道 `/lang` 自選語言，不能直接取代本 API；只依設計推論，未實測。
 
-### E：具名參數（需要改格式化，尚未寫程式）
-- 文本寫 `<gold>Welcome, {player}!`，呼叫時 `msg.send(sender, "welcome", Arg.of("player", name))`。
-- 優點：翻譯人員看得懂參數意義，可以調整順序。
-- 缺點：要改 `TextFormatter` 並與 `{0}` 並存，呼叫端稍長。
+### E：具名參數＋JSON 語言檔（已實作，2026-12-07）
+- 使用者要求：「嘗試用我貼的 JSON 重寫看看」（平面點號 key、`{detail}` 具名參數），並示範
+  「先轉換 `line = component(...)`，再 `sendMessage(line)`，不要把轉換直接寫在 sendMessage 裡」。
+- API：新增 `Arg` record（`Arg.of(name, value)`），透過既有的 `Object... args` 傳入，不新增方法多載。
+  名稱限 `[a-z][a-z0-9_]{0,31}`（MiniMessage 標籤名稱只能小寫）。
+- `TextFormatter`：`{name}` 只在有傳入同名 `Arg` 時轉成 `<ph_name>` 標籤，用 `Placeholder.unparsed` 代入；
+  前綴 `ph_` 避免和 `<bold>` 等內建標籤衝突。沒傳入的 `{name}` 原樣顯示。位置參數只計算非 `Arg` 的參數。
+- JSON：`JsonTexts` 用 Gson `JsonReader`（Strictness.STRICT，不用已棄用的 setLenient），自行檢查重複 key、
+  巢狀深度上限 32，攤平規則與 YAML 共用 `YamlTexts.flatten`。Gson 2.14.0 由 Paper 與 Velocity 提供（provided）。
+  `LangResources` 接受 `.yml`／`.json`，同一語言兩者並存時拋出例外。
+- I18NTest 語言檔改成 `lang/*.json`；三種寫法都改用具名參數，並各加 `kill <victim>` 子指令，
+  在迴圈裡為每個線上玩家先轉換、再送出。方案 F 的參數名稱寫在常數宣告（`args2("kill", "killer", "victim")`），
+  呼叫端只傳值，名稱不會打錯。
+- 驗證：本機以 javac 測試（中文調換參數順序、漏傳顯示 `{total}`、混用位置參數、名稱格式錯誤、JSON 重複 key／null／
+  尾逗號／非物件／多餘內容皆報錯，`\/` 跳脫可讀）。測試伺服器 essentialsi18n-b：EI18N_En 執行 `/i18ntest kill Steve`，
+  En 收到「EI18N_En killed Steve」，Tw 收到「Steve 被 EI18N_En 殺死了」；`/i18nenum kill`、`/i18ntyped kill`、
+  hello、menu 皆正確。
 
 ### 比較
 | 方案 | 呼叫長度 | key 打錯 | 參數檢查 | 實作成本 |
@@ -136,7 +149,7 @@ TestMessage.MENU_FOOTER.send(sender, 1, 3);
 | B enum | 最短 | 編譯失敗 | 無 | 使用端數十行 |
 | C fluent | 長 | 執行時 | 無 | 小 |
 | D 介面 | 短 | 綁定時失敗 | 編譯器檢查 | 中（反射） |
-| E 具名參數 | 中 | 執行時 | 名稱比對 | 中（改格式化） |
+| E 具名參數（已實作） | 中 | 執行時 | 名稱比對；F 風格可在宣告處固定名稱 | 已完成 |
 
 ## 驗證
 - 本機 `mvn clean package` 無警告；testplugin jar 內含 `lang/en_us.yml`、`lang/zh_tw.yml`，`paper-plugin.yml` 版本正確帶入。

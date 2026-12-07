@@ -15,8 +15,8 @@ import net.kyori.adventure.text.Component;
  *
  * <p>文本以 namespace（建議用插件名稱小寫）＋ key ＋ 語言代碼識別，內容使用
  * <a href="https://docs.papermc.io/adventure/minimessage/format">MiniMessage</a> 格式，
- * 參數以 {@code {0}}、{@code {1}}… 代入。參數會當成純文字（或 {@link Component}）插入，
- * 不會被解析成格式標籤，因此可以放心代入玩家輸入的內容。
+ * 參數以位置 {@code {0}}、{@code {1}}…，或以 {@link Arg} 具名代入 {@code {player}} 這類參數，兩者可混用。
+ * 參數會當成純文字（或 {@link Component}）插入，不會被解析成格式標籤，因此可以放心代入玩家輸入的內容。
  *
  * <p>語言代碼一律正規化為小寫底線格式，例如 {@code en_us}、{@code zh_tw}。
  *
@@ -25,8 +25,8 @@ import net.kyori.adventure.text.Component;
  * <p>一般插件建議用 {@link #namespace(String)} 取得 {@link Messages}，之後不必每次傳 namespace：
  * <pre>{@code
  * Messages msg = EssentialsI18NProvider.get().namespace("myplugin");
- * msg.registerResources(MyPlugin.class, "lang");   // jar 內的 lang/en_us.yml、lang/zh_tw.yml…
- * msg.send(sender, "welcome", sender.getName());   // 以 sender 的語言送出
+ * msg.registerResources(MyPlugin.class, "lang");   // jar 內的 lang/en_us.json、lang/zh_tw.yml…
+ * msg.send(sender, "welcome", Arg.of("player", sender.getName()));   // 以 sender 的語言送出
  * }</pre>
  */
 public interface I18n {

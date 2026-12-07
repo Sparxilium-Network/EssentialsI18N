@@ -15,16 +15,20 @@ import net.kyori.adventure.text.JoinConfiguration;
  * <pre>{@code
  * TestMessage.HELLO.send(sender, "Steve");   // 參數必須是 String
  * TestMessage.MENU.send(sender, 1, 3);       // 參數必須是 (Integer, Integer)，傳錯型別或個數會編譯失敗
+ * Component line = TestMessage.KILL.build(viewer, killer, victim);   // 先轉換
+ * viewer.sendMessage(line);                                           // 再送出
  * }</pre>
  */
 // 介面裡的欄位自動是 public static final，所以這裡每一行都是一個常數
 public interface TestMessage {
-    // 語言檔 hello: "Hello world, {0}!"，有一個字串參數 → Args1<String>
-    Args1<String> HELLO = args1("hello");
+    // 語言檔 "hello": "Hello world, {player}!"，有一個字串參數 → Args1<String>，參數名稱 player
+    Args1<String> HELLO = args1("hello", "player");
+    // "kill": "{killer} killed {victim}"：兩個字串參數，依序是 killer、victim
+    Args2<String, String> KILL = args2("kill", "killer", "victim");
     // menu.title 沒有參數 → Args0
     Args0 MENU_TITLE = args0("menu.title");
-    // menu.footer: "Page {0} of {1}"，兩個整數參數 → Args2<Integer, Integer>
-    Args2<Integer, Integer> MENU_FOOTER = args2("menu.footer");
+    // "menu.footer": "Page {page} of {total}"，兩個整數參數 → Args2<Integer, Integer>
+    Args2<Integer, Integer> MENU_FOOTER = args2("menu.footer", "page", "total");
 
     /** 也可以像 LuckPerms 一樣在程式裡組合多則訊息：標題與頁尾合成一個 Component。 */
     // 這個常數沒有對應語言檔的 key，而是直接寫 lambda 實作 Args2.build：

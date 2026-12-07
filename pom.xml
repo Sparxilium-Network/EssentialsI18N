@@ -36,6 +36,7 @@
         <!-- 以下由 Paper／Velocity 執行環境提供，版本對齊 paper-api 26.2 -->
         <adventure.version>5.2.0</adventure.version>
         <snakeyaml.version>2.2</snakeyaml.version>
+        <gson.version>2.14.0</gson.version>
         <slf4j.version>2.0.17</slf4j.version>
         <!-- 以下會 shade 並 relocate 進插件 jar -->
         <hikaricp.version>7.1.0</hikaricp.version>
@@ -99,6 +100,12 @@
                 <groupId>org.yaml</groupId>
                 <artifactId>snakeyaml</artifactId>
                 <version>${snakeyaml.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>${gson.version}</version>
                 <scope>provided</scope>
             </dependency>
             <dependency>
