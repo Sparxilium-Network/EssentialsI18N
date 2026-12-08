@@ -33,3 +33,12 @@
 - `reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）、NextEco（`nexteco_`）用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。
 - 測試 bot：`EI18N_Bot_1`，測完移除。
 - ABMPT `file_write` 不建父資料夾：插件資料夾要先開機一次才存在，再寫設定、重開。
+
+## 註釋語言（2026-12-08）
+- 使用者要求「整個插件都做中英雙語註釋，加上 javadoc @param，javadoc 也做雙語」，追問後確認範圍是「整個插件包含測試全部都要」。
+- 全部模組（api、common、paper、velocity、testplugin）的 javadoc 與 `//`／`#` 註解都是英文＋繁體中文，
+  規則見 `docs/PROJECT-DEV.md`「慣例」。`config.yml`、`paper-plugin.yml` 的註解也是雙語（伺服器管理者會看到 config.yml）。
+- 驗證：以腳本比對 22 個 Java 檔去除註解與空白後和修改前完全相同（只改註解）；`mvn clean package` 通過；
+  `javadoc -Xdoclint:all` 在預設可見度只剩 2 個「use of default constructor」警告（Paper 主類別、I18NTest 主類別，
+  補上需要新增程式碼，未處理）；`-Dshow=private` 時另有私有欄位／私有建構子「no comment」警告（私有欄位用 `//` 雙語註解）。
+- 只改註解，未重新部署到測試伺服器。

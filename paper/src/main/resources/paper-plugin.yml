@@ -1,11 +1,20 @@
+# Paper plugin descriptor of EssentialsI18N
+# EssentialsI18N 的 Paper 插件描述檔
 name: EssentialsI18N
+# Filled in from the pom version at build time
+# 建置時由 pom 的版本填入
 version: '${project.version}'
 main: com.sparxilium.essentialsi18n.paper.EssentialsI18NPaper
 description: Shared i18n service for other plugins
 api-version: '26.2'
+# Supports Folia (regionised multithreading)
+# 支援 Folia（區域多執行緒）
 folia-supported: true
 
+# Every permission is denied by default (OP included); grant them with a permission plugin.
+# The server console and RCON can always use /i18n.
 # 所有權限預設不給（含 OP），需用權限插件授權後才能使用。
+# 伺服器 console 與 RCON 一定可以使用 /i18n。
 permissions:
   essentialsi18n.*:
     description: Grants all EssentialsI18N permissions

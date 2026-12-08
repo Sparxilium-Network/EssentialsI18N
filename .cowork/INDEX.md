@@ -2,7 +2,7 @@
 
 | 檔案 | 摘要 | 關鍵字 |
 |------|------|--------|
-| `decisions/project-setup.md` | 命名、平台、AGPL-3.0 授權、Git SHA-256 遷移（含新舊 hash 對照）、ABMPT 測試環境 | setup, license, agpl, git, sha256, instance, bot |
+| `decisions/project-setup.md` | 命名、平台、AGPL-3.0 授權、Git SHA-256 遷移（含新舊 hash 對照）、ABMPT 測試環境、全專案中英雙語註釋與 javadoc | setup, license, agpl, git, sha256, instance, bot, javadoc, bilingual, comment |
 | `decisions/velocity-support.md` | 多模組兩個 jar、Velocity 版本與 `<proc>full</proc>`、指令 v 前綴 | velocity, module, proxy, command |
 | `decisions/i18n-design.md` | I18N API 設計：語言來源、default/custom、不自動同步、格式化與注入防護 | i18n, api, cache, sync, minimessage |
 | `decisions/storage-modes.md` | SQLite 預設、MySQL 多台共用、預設文本選擇性入庫 | storage, sqlite, mysql, store-default-texts |

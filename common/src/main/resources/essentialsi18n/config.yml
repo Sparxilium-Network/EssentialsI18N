@@ -1,22 +1,34 @@
+# EssentialsI18N configuration
 # EssentialsI18N 設定檔
 
+# Server default language: used when a player has not chosen one and their client language has no texts
 # 伺服器預設語言：玩家沒有自選、客戶端語言也沒有對應文本時使用
 default-locale: en_us
 
 storage:
+  # sqlite: stored in data.db in the plugin folder; for a single server.
+  # mysql : MySQL/MariaDB. Use it when a proxy and several backends share player language choices and custom texts;
+  #         every server must connect to the same database and use the same table-prefix.
   # sqlite：存在插件資料夾的 data.db，適合單台伺服器。
   # mysql ：MySQL／MariaDB。proxy 與多台後端要共用玩家的語言選擇與自訂文本時使用，
   #         所有伺服器請連同一個資料庫、使用相同的 table-prefix。
   type: sqlite
 
+  # Whether default texts registered by plugins are also written to the database.
+  # false (default): the database only holds administrator overrides and player languages;
+  #                  plugins register their default texts again on every startup.
+  # true : all plugin texts can be viewed and edited directly in the database; the proxy can also show
+  #        texts of plugins installed only on a backend.
   # 是否把插件註冊的預設文本也寫入資料庫。
   # false（預設）：資料庫只存管理員覆寫的文本與玩家語言，預設文本每次開機由插件重新註冊。
   # true ：可以直接在資料庫看到並編輯所有插件的文本；proxy 也能顯示只裝在後端的插件文本。
   store-default-texts: false
 
+  # Table name prefix: letters, digits and underscores only, at most 32 characters
   # 資料表名稱前綴，只能用英數與底線，最長 32 字元
   table-prefix: essentialsi18n_
 
+  # Used when type: mysql
   # type: mysql 時使用
   mysql:
     host: localhost
@@ -24,6 +36,9 @@ storage:
     database: minecraft
     username: root
     password: ''
+    # true: require TLS and verify the server certificate
     # true 時要求 TLS 並驗證伺服器憑證
     use-ssl: false
+    # Maximum number of connections
+    # 最大連線數
     pool-size: 4

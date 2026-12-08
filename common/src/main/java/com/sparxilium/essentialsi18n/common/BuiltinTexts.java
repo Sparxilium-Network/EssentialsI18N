@@ -3,14 +3,29 @@ package com.sparxilium.essentialsi18n.common;
 import com.sparxilium.essentialsi18n.api.I18n;
 import java.util.Map;
 
-/** 本插件自己的文本，namespace 為 {@value #NAMESPACE}。和其他插件一樣透過 API 註冊。 */
+/**
+ * This plugin's own texts, namespace {@value #NAMESPACE}. Registered through the API like any other plugin,
+ * so administrators can override them with /i18n set.
+ * <br>本插件自己的文本，namespace 為 {@value #NAMESPACE}。和其他插件一樣透過 API 註冊，管理員可用 /i18n set 覆寫。
+ */
 public final class BuiltinTexts {
+    /** Namespace of the built-in texts. <br>內建文本的 namespace。 */
     public static final String NAMESPACE = "essentialsi18n";
 
     private BuiltinTexts() {
     }
 
+    /**
+     * Registers the English and Traditional Chinese texts. Arguments: {0}, {1}… are positional (see each text).
+     * <br>註冊英文與繁體中文文本。參數 {0}、{1}… 依位置代入（見各文本）。
+     *
+     * @param i18n the service / 服務
+     */
     public static void register(I18n i18n) {
+        // lang.current: {0} = locale, {1} = lang.source.chosen/auto; lang.available: {0} = locale list, {1} = command name
+        // admin.reloaded: {0} = text count, {1} = player count; admin.get*: {0} = namespace:key, {1} = locale, {2} = text
+        // lang.current：{0} = 語言、{1} = lang.source.chosen／auto；lang.available：{0} = 語言清單、{1} = 指令名稱
+        // admin.reloaded：{0} = 文本筆數、{1} = 玩家數；admin.get*：{0} = namespace:key、{1} = 語言、{2} = 文本
         i18n.registerDefaults(NAMESPACE, "en_us", Map.ofEntries(
             Map.entry("lang.current", "<yellow>Your language: <white>{0}</white> ({1})"),
             Map.entry("lang.source.chosen", "chosen"),

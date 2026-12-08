@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-08 ｜ 基於 commit：`d3c714d`
+> 最後修改：2026-12-08 ｜ 基於 commit：`fde9b90`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -51,8 +51,7 @@ mvn package
   enum 寫法的 `Msg`（與選單的 `Button`）是檔案內的 private 巢狀 enum。主類別 `I18nTestPlugin` 只建立物件、註冊事件與指令。
 - 新增範例時：兩種寫法各加一個檔案與語言檔資料夾，在 `paper-plugin.yml` 加兩個 `default: false` 權限並掛到父權限，
   在主類別註冊。
-- 註釋慣例：所有 javadoc（含 `@param`／`@return`）與 `//`、`#` 註解都寫英文＋繁體中文；JSON 語言檔不能寫註解。
-  javadoc 需通過 doclint=all。
+- 註釋慣例與主插件相同（見「慣例」）；JSON 語言檔不能寫註解。
 - 只在測試伺服器部署，不發佈到 Releases 或 Maven。
 
 ## 儲存
@@ -80,6 +79,13 @@ mvn package
 - proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 指令加 `v` 前綴）。
 - 本插件自己的訊息也透過 I18N（namespace `essentialsi18n`，見 `BuiltinTexts`）；新增訊息時 `en_us` 與 `zh_tw` 都要加。
 - Folia 不可使用 `BukkitScheduler`。資料庫 I/O 一律走 `I18nService` 的背景執行緒，或可阻塞的登入事件。
+- **註釋一律中英雙語**（全部模組，含 testplugin）：
+  - 每個類別、方法、建構子、事件處理器都寫 javadoc；`@param`／`@return`／`@throws` 寫成「English / 中文」。
+  - 說明段落先寫英文，`<br>` 後接中文；行內 `//` 與 YAML 的 `#` 註解也是英文一行、中文一行。
+  - 覆寫介面的方法寫「See {@link I18n}. / 見 …」，參數說明沿用介面。
+  - `javadoc -Xdoclint:all`（預設可見度）不可有錯誤或缺少 `@param`／`@return` 的警告。
+  - 會被 Maven filtering 的檔案（`paper-plugin.yml`、`java-templates/BuildConstants.java`）註解裡不可出現 `${…}`。
+  - `api` 的 javadoc 會打包成 javadoc jar 發佈到 Maven 倉庫，其他插件開發者在 IDE 看得到。
 
 ## 建置注意
 - `common/src/main/java-templates/` 由 templating-maven-plugin 產生 `BuildConstants`，供 Velocity 的 `@Plugin` 使用。

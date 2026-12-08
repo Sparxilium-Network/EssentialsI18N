@@ -34,6 +34,9 @@ API 本身的設計見 `api-usability.md`。
 - enum `Msg` 常數用 javadoc 寫出文本內容與 `{0}`、`{1}` 的意義，IDE 滑過去就看得到。
 - `paper-plugin.yml` 與 YAML 語言檔的 `#` 註解中英雙語；JSON 格式不允許註解，維持無註解。
 - javadoc 以 doclint=all 檢查無錯誤。之後修改測試插件時維持這個慣例。
+- 2026-12-08 使用者追問「EssentialsI18NPaper.java 內為何沒有 @param」並要求「整個插件包含測試全部都要」：
+  先前只做了 testplugin，「整個插件」被理解成測試插件。之後主插件（api、common、paper、velocity）也套用同一慣例，
+  規則改記在 `docs/PROJECT-DEV.md`「慣例」。
 
 ## 演變（程式都可從對應 commit 取回）
 | 日期 | 內容 | commit |
