@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.sparxilium</groupId>
         <artifactId>essentialsi18n-parent</artifactId>
-        <version>1.0.0</version>
+        <version>1.0.1</version>
     </parent>
 
     <!-- 其他插件以 provided 相依此模組；實作由 EssentialsI18N 在執行時提供 -->

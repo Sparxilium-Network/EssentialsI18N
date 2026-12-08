@@ -31,7 +31,8 @@
 
 - 插件以 `reference-only/` 為準，除 core jar 外全部必裝：abmbt-uuid-convert、FreedomChat、LuckPerms、NextEco、VaultUnlocked、ViaVersion、ViaBackwards。建立 instance 時 `default_plugins: []`。
 - `reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）、NextEco（`nexteco_`）用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。
-- 測試 bot：`EI18N_Bot_1`，測完移除。
+- 測試 bot 一律用 `EI18N_` 前綴（早期 `EI18N_Bot_1`；之後 `EI18N_En`＝en_us、`EI18N_Tw`＝zh_tw），只操作自己的 bot，測完移除。
+- 只操作本專案的 instance（`essentialsi18n*`），不碰其他專案的 instance。
 - ABMPT `file_write` 不建父資料夾：插件資料夾要先開機一次才存在，再寫設定、重開。
 
 ## 註釋語言（2026-12-08）

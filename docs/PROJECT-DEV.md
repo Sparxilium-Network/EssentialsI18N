@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-08 ｜ 基於 commit：`fde9b90`
+> 最後修改：2026-12-08 ｜ 基於 commit：`c645447`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -97,6 +97,7 @@ mvn package
 ## 版本號
 - 格式 `主版本.中版本.小版本`，只寫在 parent `pom.xml`（子模組的 `<parent><version>` 要一起改）；描述檔與 `BuildConstants` 由建置帶入。不加 `-SNAPSHOT`。
 - 主版本只有專案擁有者能改；新功能、新指令、設定或資料表／API 變動升中版本（小版本歸零）；修 bug、文件、重構升小版本。一輪工作只升一次。
+- 目前 pom 版本 `1.0.1`（2026-12-08 由 1.0.0 升版），CI 發佈 `1.0.1-SNAPSHOT` 與 `1.0.1-dev.N`。
 - pom 的版本代表**下一個要發佈的正式版**。CI 的開發版自動加上 `-dev.N`（N = GitHub Actions run_number），依 SemVer：`1.0.0` < `1.0.1-dev.9` < `1.0.1-dev.10` < `1.0.1`，新舊不會混在一起。
 - 正式版由專案擁有者決定何時發佈：推送 tag `X.Y.Z`（必須等於 pom 版本）即觸發 `release.yml`。發佈後 pom 要升到下一個版本，否則之後的開發版會排在已發佈的正式版之前，snapshot 也會變成已發佈版本的 `-SNAPSHOT`。
 - Maven 倉庫只放正式版 `X.Y.Z` 與 `X.Y.Z-SNAPSHOT`，**不放 `-dev.N`**：Maven 不認得 `dev`，會把 `1.0.1-dev.3` 排在 `1.0.1` 之後。

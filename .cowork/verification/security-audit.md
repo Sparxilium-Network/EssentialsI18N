@@ -14,6 +14,7 @@
 - 連續 `/lang zh_tw` / `en_us` / `zh_tw` / `auto` / `zh_tw` 後重連，proxy `/vlang` 顯示 `zh_tw（自選）`：最後一次寫入有正確落庫。
 
 ## 權限實測
+- （`/i18ntest`、`i18ntest.use` 是當時的測試插件指令與權限，現已改為 `i18ntest.json.*`／`i18ntest.enum.*`。）
 - 未授權：`/lang`、`/vlang`、`/i18ntest`、`/i18n` 全部 Unknown command；`op` 後仍然 Unknown（之後已 deop）。
 - `lp user EI18N_Bot_1 permission set essentialsi18n.lang true`、`i18ntest.use true` 後 `/lang`、`/vlang`、`/i18ntest` 可用，`/i18n` 仍被拒。
 - 後端 console `i18n set` 可用（修正前因 `default: false` 而被拒）。

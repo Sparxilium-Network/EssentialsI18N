@@ -1,4 +1,4 @@
-# CI 與 pre-release（2026-12-06）
+# CI、版本與 pre-release（2026-12-06，更新 2026-12-08）
 
 ## 使用者要求
 - GitHub Actions：push 時建置並發佈 pre-release。
@@ -13,7 +13,7 @@
   - 數字用 `.` 分隔，SemVer 以數字比較（dev.9 < dev.10）。Maven 不認得 `dev`，會排在正式版之後；因此 Maven 倉庫只放正式版與 `-SNAPSHOT`（見 `maven-repo.md`）。
 - 清理：每次發佈後只保留 N 最大的 10 個 `X.Y.Z-dev.N` pre-release（`gh release delete --cleanup-tag`）。jq 篩選用 `[.]` 而不是 `\.`，避免 YAML／shell／jq 三層跳脫出錯。
 - pom 版本必須是純 `X.Y.Z`，否則 workflow 失敗（避免出現 `1.0.0-SNAPSHOT-dev.3`）。
-- 正式版目前手動發佈；發佈後 pom 要升版。
+- 正式版：推送 tag `X.Y.Z` 觸發 `release.yml`（發佈到 Maven releases ＋ GitHub Release，見 `maven-repo.md`）；何時發佈由使用者決定。發佈後 pom 要升版。
 - 安全（開發指引：建立 CI 當下就處理安全）：
   - 建立 pre-release 不新增 secret，只用 `GITHUB_TOKEN`（Maven 倉庫的帳密見 `maven-repo.md`）；workflow 預設 `contents: read`，只有發佈 job `contents: write`，建置（會執行 Maven plugin）的 job 拿不到寫入權限。
   - 第三方 action 釘選 commit SHA：checkout v7.0.1 `3d3c42e5…`、setup-java v6.3.0 `d1374f8a…`、upload-artifact v7.0.2 `cf430e03…`、download-artifact v8.0.2 `9000827c…`（2026-12-06 以 `gh api` 查詢 tag 對應的 commit）。
@@ -32,4 +32,11 @@
 - workflow YAML 以 SnakeYAML 解析成功；本機模擬 Collect jars 步驟，`dist/` 只有三個 jar（不含 `original-*`）與 `SHA256SUMS`。
 - tag 與版本檢查以 bash 實測：`1.0.0` 通過、`1.0.0-SNAPSHOT`／`1.0` 被拒；tag `1.0.0-dev.7 (2026-12-06)`。
 - jq 篩選以 `gh release list --jq` 對真實 repo 實測：Multiverse-Core 換成 `-pre` 時只選出 `X.Y.Z-pre.N`（不含正式版與無編號的 `5.8.3-pre`）；Towny 的 4 位數版本不會被選中。清理排序以亂序的 1–14（跨 1.0.0／1.0.1、跨過 9→10）模擬，刪除的是 1–4。
-- **未驗證**：實際在 GitHub 上執行（尚未 push）。第一次 push 後要確認兩個 job 都成功、release 標為 pre-release。
+- GitHub 實際執行（2026-12-07 查 `gh run list`）：run `47712007263`（push `main`）成功，建立 pre-release `1.0.0-dev.1 (2026-12-07)`。
+- **未驗證**：保留 10 個的清理（尚未超過 10 個）、`release.yml`（尚未推送正式版 tag）。
+
+## 版本號
+- 2026-12-06 依開發指引 v4 定為 `1.0.0`（見上節）。
+- 2026-12-08 使用者要求「版號 1.0.1-快照」：pom 改為 `1.0.1`，CI 推到 `main` 時自動發佈 `1.0.1-SNAPSHOT`（Maven snapshots）與 `1.0.1-dev.N`（GitHub pre-release）。
+  pom 本身不寫 `-SNAPSHOT`，因為 workflow 要求 pom 是純 `X.Y.Z`，`-SNAPSHOT` 由 CI 加上。
+  1.0.0 從未發佈正式版；之後的第一個正式版是 `1.0.1`（除非使用者再改）。

@@ -24,4 +24,6 @@
 - 另建測試用 consumer 專案（獨立的 local repo）從該資料夾解析 `com.sparxilium:essentialsi18n-api:1.0.0`，`dependency:tree` 成功。
 - 在專案副本上執行 versions:set `1.0.0-SNAPSHOT`：六個 pom 都改到；deploy 產生時間戳記版本 `1.0.0-<timestamp>-1`。
 - 兩個 workflow 以 SnakeYAML 解析成功。
-- **未驗證**：實際在 GitHub 上執行、上傳到 Reposilite（需要使用者設定 secret 並 push）。
+- GitHub 上的 snapshot job（2026-12-07 push `ae7cfac` 那次）成功：2026-12-08 以匿名 GET
+  `snapshots/com/sparxilium/essentialsi18n-api/maven-metadata.xml` 確認有 `1.0.0-SNAPSHOT`（lastUpdated `20261206224613`）。
+- **未驗證**：`release.yml` 上傳到 `releases`（尚未推送正式版 tag）。
