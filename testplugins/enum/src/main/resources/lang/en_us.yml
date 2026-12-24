@@ -1,0 +1,46 @@
+# Texts of I18NTest-Enum (English). Every key here is listed in the Msg enum (Msg.java);
+# the plugin refuses to enable if one is missing. {0}, {1} are positional: see each Msg constant.
+# I18NTest-Enum 的文本（英文）。每個 key 都列在 Msg enum（Msg.java）；少一個插件就不啟用。
+# {0}、{1} 依位置代入，意義見各個 Msg 常數。
+common:
+  players-only: "<red>Only players can use this command."
+  # {0} = correct usage / 正確用法
+  name-a-player: "<red>Console must name a player: <white>{0}"
+kill:
+  # {0} = victim / 被殺的玩家
+  done: "<gray>You killed <white>{0}</white>."
+  # {0} = killer / 兇手, {1} = victim / 被殺的玩家
+  broadcast: "<red>{1}</red> <gray>was struck down by</gray> <gold>{0}</gold>"
+heal:
+  self: "<green>You have been healed."
+  # {0} = healed player / 被治療的玩家
+  other: "<green>You healed <white>{0}</white>."
+  # {0} = healer / 治療者
+  by: "<green><white>{0}</white> healed you."
+ping:
+  # {0} = player / 玩家, {1} = ping in ms / 延遲毫秒
+  good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"
+  ok: "<white>{0}</white><gray>: <yellow>{1} ms</yellow> (ok)"
+  bad: "<white>{0}</white><gray>: <red>{1} ms</red> (high)"
+menu:
+  title: "<dark_purple><bold>Server Menu (enum)"
+  spawn:
+    name: "<aqua>Spawn"
+    lore: "<gray>Teleport to the world spawn"
+  heal:
+    name: "<green>Heal"
+    lore: "<gray>Restore health and hunger"
+  ping:
+    name: "<yellow>Ping"
+    # {0} = ping in ms / 延遲毫秒
+    lore: "<gray>Current: <white>{0} ms</white>"
+  language:
+    name: "<gold>Language"
+    # {0} = locale code / 語言代碼
+    lore: "<gray>Current: <white>{0}</white>"
+  close:
+    name: "<red>Close"
+    lore: "<gray>Close this menu"
+  teleported: "<aqua>Teleported to spawn."
+  # {0} = locale code / 語言代碼
+  your-language: "<gold>Your language is <white>{0}</white>. Use <yellow>/lang</yellow> to change it."

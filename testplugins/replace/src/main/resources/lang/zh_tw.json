@@ -1,0 +1,45 @@
+{
+  "common": {
+    "players-only": "<red>只有玩家可以使用這個指令。",
+    "name-a-player": "<red>console 必須指定玩家：<white><usage>"
+  },
+  "kill": {
+    "done": "<gray>你殺死了 <white><player_1></white>。",
+    "broadcast": "<red><player_1></red> <gray>被</gray> <gold><player_2></gold> <gray>制裁了</gray>"
+  },
+  "heal": {
+    "self": "<green>已補滿血量與飽食度。",
+    "other": "<green>你治療了 <white><player_1></white>。",
+    "by": "<green><white><player_1></white> 治療了你。"
+  },
+  "ping": {
+    "good": "<white><player_1></white><gray> 的延遲：<green><ping> 毫秒</green>（良好）",
+    "ok": "<white><player_1></white><gray> 的延遲：<yellow><ping> 毫秒</yellow>（普通）",
+    "bad": "<white><player_1></white><gray> 的延遲：<red><ping> 毫秒</red>（延遲偏高）"
+  },
+  "menu": {
+    "title": "<dark_aqua><bold>伺服器選單（replace）",
+    "spawn": {
+      "name": "<aqua>回到出生點",
+      "lore": "<gray>傳送到世界出生點"
+    },
+    "heal": {
+      "name": "<green>治療",
+      "lore": "<gray>補滿血量與飽食度"
+    },
+    "ping": {
+      "name": "<yellow>延遲",
+      "lore": "<gray>目前：<white><ping> 毫秒</white>"
+    },
+    "language": {
+      "name": "<gold>語言",
+      "lore": "<gray>目前：<white><locale></white>"
+    },
+    "close": {
+      "name": "<red>關閉",
+      "lore": "<gray>關閉這個選單"
+    },
+    "teleported": "<aqua>已傳送到出生點。",
+    "your-language": "<gold>你目前的語言是 <white><locale></white>，可用 <yellow>/lang</yellow> 更改。"
+  }
+}

@@ -6,7 +6,7 @@
 
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-parent</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packaging>pom</packaging>
     <name>EssentialsI18N Parent</name>
 
@@ -23,7 +23,7 @@
         <module>common</module>
         <module>paper</module>
         <module>velocity</module>
-        <module>testplugin</module>
+        <module>testplugins</module>
     </modules>
 
     <properties>

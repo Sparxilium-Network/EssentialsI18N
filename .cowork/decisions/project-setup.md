@@ -25,9 +25,9 @@
 ## 測試環境（ABMPT）
 | instance | 用途 | 儲存 |
 |----------|------|------|
-| `essentialsi18n` | 獨立 Folia 後端（port 65001），含 I18NTest | SQLite（預設設定） |
-| `essentialsi18n-proxy` | Velocity 4.3.1 proxy（port 65002） | MySQL |
-| `essentialsi18n-b` | proxy 後的 Folia 後端，含 I18NTest | MySQL（與 proxy 共用） |
+| `essentialsi18n` | 獨立 Folia 後端，含舊版 I18NTest（未更新） | SQLite（預設設定） |
+| `essentialsi18n-proxy` | Velocity 4.3.1 proxy | MySQL |
+| `essentialsi18n-b` | proxy 後的 Folia 後端，含 I18NTest-Json／Enum／Replace（2026-12-13 起） | MySQL（與 proxy 共用） |
 
 - 插件以 `reference-only/` 為準，除 core jar 外全部必裝：abmbt-uuid-convert、FreedomChat、LuckPerms、NextEco、VaultUnlocked、ViaVersion、ViaBackwards。建立 instance 時 `default_plugins: []`。
 - `reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）、NextEco（`nexteco_`）用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.sparxilium</groupId>
+        <artifactId>essentialsi18n-parent</artifactId>
+        <version>1.0.2</version>
+    </parent>
+
+    <!-- 三個範例插件（JSON、enum、replace 寫法）的共同設定；各自是獨立插件，不隨正式版發佈 -->
+    <artifactId>i18ntest-parent</artifactId>
+    <packaging>pom</packaging>
+    <name>I18NTest Parent</name>
+
+    <modules>
+        <module>json</module>
+        <module>enum</module>
+        <module>replace</module>
+    </modules>
+
+    <properties>
+        <!-- 只有 parent 與 api 會發佈到 Maven 倉庫 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.sparxilium</groupId>
+            <artifactId>essentialsi18n-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>${project.name}-${project.version}</finalName>
+        <resources>
+            <!-- 只有插件描述檔帶入 ${project.version}；語言檔不做替換，避免文本中的 ${…} 被改掉 -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>paper-plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>paper-plugin.yml</exclude>
+                </excludes>
+            </resource>
+            <!-- AGPL 授權全文 -->
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}</directory>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+        </resources>
+    </build>
+</project>

@@ -1,0 +1,30 @@
+{
+  "common": {
+    "players-only": "<red>Only players can use this command.",
+    "name-a-player": "<red>Console must name a player: <white>{usage}"
+  },
+  "kill": {
+    "done": "<gray>You killed <white>{player}</white>.",
+    "broadcast": "<red>{victim}</red> <gray>was struck down by</gray> <gold>{killer}</gold>"
+  },
+  "heal": {
+    "self": "<green>You have been healed.",
+    "other": "<green>You healed <white>{player}</white>.",
+    "by": "<green><white>{healer}</white> healed you."
+  },
+  "ping": {
+    "good": "<white>{player}</white><gray>: <green>{ping} ms</green> (good)",
+    "ok": "<white>{player}</white><gray>: <yellow>{ping} ms</yellow> (ok)",
+    "bad": "<white>{player}</white><gray>: <red>{ping} ms</red> (high)"
+  },
+  "menu": {
+    "title": "<dark_aqua><bold>Server Menu (JSON)",
+    "spawn": { "name": "<aqua>Spawn", "lore": "<gray>Teleport to the world spawn" },
+    "heal": { "name": "<green>Heal", "lore": "<gray>Restore health and hunger" },
+    "ping": { "name": "<yellow>Ping", "lore": "<gray>Current: <white>{ping} ms</white>" },
+    "language": { "name": "<gold>Language", "lore": "<gray>Current: <white>{locale}</white>" },
+    "close": { "name": "<red>Close", "lore": "<gray>Close this menu" },
+    "teleported": "<aqua>Teleported to spawn.",
+    "your-language": "<gold>Your language is <white>{locale}</white>. Use <yellow>/lang</yellow> to change it."
+  }
+}

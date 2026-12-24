@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-08 ｜ 基於 commit：`c645447`
+> 最後修改：2026-12-14 ｜ 基於 commit：`9c30462`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -19,7 +19,7 @@ mvn package
 | `paper/target/EssentialsI18N-Paper-<version>.jar` | Folia／Paper 插件 |
 | `velocity/target/EssentialsI18N-Velocity-<version>.jar` | Velocity 插件 |
 | `api/target/essentialsi18n-api-<version>.jar` | 給其他插件編譯用 |
-| `testplugin/target/I18NTest-<version>.jar` | API 測試插件（Paper），不隨正式版發佈 |
+| `testplugins/<json\|enum\|replace>/target/I18NTest-<Json\|Enum\|Replace>-<version>.jar` | 三個 API 範例插件（Paper），不隨正式版發佈 |
 
 ## 模組
 | 模組 | 說明 |
@@ -28,7 +28,7 @@ mvn package
 | `common` | 與平台無關的實作：`I18nService`（快取與查找）、`storage/SqlStorage`、`PluginConfig`、`command/CommandLogic`、`BuiltinTexts`。不得引用任何平台 API |
 | `paper` | Folia／Paper 進入點 `EssentialsI18NPaper`：建立 Brigadier 指令樹、登入事件 |
 | `velocity` | Velocity 進入點 `EssentialsI18NVelocity`：同上；`velocity-plugin.json` 由 `@Plugin` 產生 |
-| `testplugin` | 範例插件 I18NTest：每個功能各有 JSON 與 enum 兩種寫法（見下方「範例插件」） |
+| `testplugins` | 三個範例插件 I18NTest-Json、I18NTest-Enum、I18NTest-Replace，同樣功能各用一種寫法（見下方「範例插件」） |
 
 ## I18N 架構
 - **啟動**（`Bootstrap.start`）：讀 `config.yml` → 開啟儲存（SQLite 或 MySQL）→ 一次載入文本與玩家語言到記憶體 → 註冊內建文本 → `EssentialsI18NProvider.register`。
@@ -44,13 +44,15 @@ mvn package
 - **給插件用的便利層**：`I18n.namespace(ns)` 回傳 `Messages`（`NamespacedMessages`，只是帶入 namespace 轉呼叫）。`Audience` 版本的方法寫成 API 的 default method：以 `Identity.UUID` pointer 判斷玩家（Paper `Player`、Velocity `ConnectedPlayer` 都有；console 沒有 → 預設語言），`send` 用 `forEachAudience` 拆開群組。
 - **語言檔**：`LangResources` 直接開啟 anchor 類別所在的 jar（`CodeSource`）列出並讀取 `<dir>/<locale>.yml` 或 `.json`（同一語言兩者並存會報錯），不經 ClassLoader（避免 `join-classpath` 時讀到其他插件的同名檔）。`YamlTexts` 用 `SafeConstructor`、禁止重複 key、別名上限 10。`JsonTexts` 用 Gson `JsonReader`（STRICT）、禁止重複 key、深度上限 32；兩者共用 `YamlTexts.flatten`。Gson 由 Paper／Velocity 提供（provided，不 shade）。
 
-## 範例插件（I18NTest）
+## 範例插件（I18NTest-Json／Enum／Replace）
 - 使用者看到的說明在 `docs/I18N-API.md` 第 5 節；決策與演變在 `.cowork/decisions/testplugin-examples.md`。
-- 結構：`json/JsonXxx.java` 與 `enums/EnumXxx.java` 成對（kill、heal、ping、menu），每個指令一個檔案，自帶
-  語言檔資料夾 `lang/<指令名>/`、同名 namespace、權限 `i18ntest.<json|enum>.<功能>`，**彼此不共用任何類別**；
-  enum 寫法的 `Msg`（與選單的 `Button`）是檔案內的 private 巢狀 enum。主類別 `I18nTestPlugin` 只建立物件、註冊事件與指令。
-- 新增範例時：兩種寫法各加一個檔案與語言檔資料夾，在 `paper-plugin.yml` 加兩個 `default: false` 權限並掛到父權限，
-  在主類別註冊。
+- `testplugins/` 是聚合 pom（`i18ntest-parent`，`maven.deploy.skip`），底下 `json`、`enum`、`replace` 三個模組各是一個獨立插件
+  （`I18NTest-Json`、`I18NTest-Enum`、`I18NTest-Replace`），resource filtering、LICENSE 打包、相依都繼承自聚合 pom。
+- 三個插件結構相同：主類別 `XxxExamplePlugin`、`KillCommand`／`HealCommand`／`PingCommand`／`MenuCommand`、共用邏輯 `Actions`，
+  加上各寫法的文本工具（JSON 共用 `Messages`、enum 的 `Msg`、replace 的 `Texts`）。**插件內的指令可以共用**類別與文本；
+  三個插件之間不共用任何東西（各自一個 namespace、一組 `lang/`、一組權限 `i18ntest.<json|enum|replace>.*`）。
+- 指令名稱帶寫法前綴（`/json-kill`…），三個插件可以同時裝在同一台伺服器。
+- 新增範例時：三個插件各加一個指令類別與文本，在各自的 `paper-plugin.yml` 加 `default: false` 權限並掛到父權限、常數加到各自的 `Permissions`，`.requires` 用 `Permissions.allowed`（console 與 RCON 放行），在主類別註冊。
 - 註釋慣例與主插件相同（見「慣例」）；JSON 語言檔不能寫註解。
 - 只在測試伺服器部署，不發佈到 Releases 或 Maven。
 
@@ -79,7 +81,7 @@ mvn package
 - proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 指令加 `v` 前綴）。
 - 本插件自己的訊息也透過 I18N（namespace `essentialsi18n`，見 `BuiltinTexts`）；新增訊息時 `en_us` 與 `zh_tw` 都要加。
 - Folia 不可使用 `BukkitScheduler`。資料庫 I/O 一律走 `I18nService` 的背景執行緒，或可阻塞的登入事件。
-- **註釋一律中英雙語**（全部模組，含 testplugin）：
+- **註釋一律中英雙語**（全部模組，含 testplugins）：
   - 每個類別、方法、建構子、事件處理器都寫 javadoc；`@param`／`@return`／`@throws` 寫成「English / 中文」。
   - 說明段落先寫英文，`<br>` 後接中文；行內 `//` 與 YAML 的 `#` 註解也是英文一行、中文一行。
   - 覆寫介面的方法寫「See {@link I18n}. / 見 …」，參數說明沿用介面。
@@ -92,12 +94,12 @@ mvn package
 - JDK 23 起預設不執行 annotation processor，velocity 模組以 `<proc>full</proc>` 開啟；移除會導致 jar 缺少 `velocity-plugin.json`。
 - 編譯一律開 `-Xlint:deprecation`（parent pom），建置不應出現 deprecation 警告；不要用 `@Deprecated` API，也不要用 `@SuppressWarnings("deprecation")` 蓋掉。
 - maven-shade-plugin 搭配 ASM 9.11.1，才能 relocate Java 25（class 版本 69）的類別。
-- 授權 AGPL-3.0-or-later：根目錄 `LICENSE` 由 `api`（shade 進兩個插件 jar）與 `testplugin` 打包成 `META-INF/LICENSE`。新增要打包的相依前，先確認授權與 AGPL-3.0 相容。
+- 授權 AGPL-3.0-or-later：根目錄 `LICENSE` 由 `api`（shade 進兩個插件 jar）與 `testplugins` 的三個範例插件打包成 `META-INF/LICENSE`。新增要打包的相依前，先確認授權與 AGPL-3.0 相容。
 
 ## 版本號
 - 格式 `主版本.中版本.小版本`，只寫在 parent `pom.xml`（子模組的 `<parent><version>` 要一起改）；描述檔與 `BuildConstants` 由建置帶入。不加 `-SNAPSHOT`。
 - 主版本只有專案擁有者能改；新功能、新指令、設定或資料表／API 變動升中版本（小版本歸零）；修 bug、文件、重構升小版本。一輪工作只升一次。
-- 目前 pom 版本 `1.0.1`（2026-12-08 由 1.0.0 升版），CI 發佈 `1.0.1-SNAPSHOT` 與 `1.0.1-dev.N`。
+- 目前 pom 版本 `1.0.2`，CI 發佈 `1.0.2-SNAPSHOT` 與 `1.0.2-dev.N`。
 - pom 的版本代表**下一個要發佈的正式版**。CI 的開發版自動加上 `-dev.N`（N = GitHub Actions run_number），依 SemVer：`1.0.0` < `1.0.1-dev.9` < `1.0.1-dev.10` < `1.0.1`，新舊不會混在一起。
 - 正式版由專案擁有者決定何時發佈：推送 tag `X.Y.Z`（必須等於 pom 版本）即觸發 `release.yml`。發佈後 pom 要升到下一個版本，否則之後的開發版會排在已發佈的正式版之前，snapshot 也會變成已發佈版本的 `-SNAPSHOT`。
 - Maven 倉庫只放正式版 `X.Y.Z` 與 `X.Y.Z-SNAPSHOT`，**不放 `-dev.N`**：Maven 不認得 `dev`，會把 `1.0.1-dev.3` 排在 `1.0.1` 之後。
@@ -109,7 +111,7 @@ mvn package
 ## CI（GitHub Actions）
 `.github/workflows/build.yml`：
 - 每次 push（任何分支，不含 tag）：JDK 25（Temurin）`mvn -B clean package`，把 Paper、Velocity、API jar 與 `SHA256SUMS` 上傳成 workflow artifact（保留 14 天）。
-- 推到 `main` 時另外發佈 **pre-release**：tag `<version>-dev.<run_number>`（例如 `1.0.0-dev.7`），標題附台灣日期（例如 `1.0.0-dev.7 (2026-12-06)`），附上同一批 jar。pom 版本不是純 `X.Y.Z` 時 workflow 會失敗。I18NTest 不發佈。
+- 推到 `main` 時另外發佈 **pre-release**：tag `<version>-dev.<run_number>`（例如 `1.0.0-dev.7`），標題附台灣日期（例如 `1.0.0-dev.7 (2026-12-06)`），附上同一批 jar。pom 版本不是純 `X.Y.Z` 時 workflow 會失敗。範例插件不發佈。
 - 發佈後自動刪除較舊的 dev pre-release（連同 tag），只保留 N 最大的 10 個；只比對 `X.Y.Z-dev.N` 格式的 pre-release，正式 release 不會被刪。
 - run_number 依 workflow 計算：**不要改 workflow 檔名**，否則 N 會從 1 重新開始，新版會被當成舊版清掉。
 - 推到 `main` 時另有 `snapshot` job：用 versions-maven-plugin 把版本暫時改成 `<version>-SNAPSHOT`，`mvn deploy` 到 Reposilite 的 `snapshots`。secret 沒設定時只會略過、不會失敗。
@@ -118,7 +120,7 @@ mvn package
 - 檢查 tag 等於 pom 版本，`mvn deploy` 到 Reposilite 的 `releases`，再建立正式 GitHub Release（標為 Latest），附 Paper、Velocity、API jar 與 `SHA256SUMS`。secret 沒設定時失敗。
 
 Maven 倉庫（Reposilite，`https://m1-repo.sparxilium.com/`）：
-- parent pom 的 `<distributionManagement>` 指向 `releases`／`snapshots`，server id `sparxilium`。只發佈 parent pom 與 `essentialsi18n-api`（含 sources、javadoc）；`common`、`paper`、`velocity`、`testplugin` 設 `maven.deploy.skip`。
+- parent pom 的 `<distributionManagement>` 指向 `releases`／`snapshots`，server id `sparxilium`。只發佈 parent pom 與 `essentialsi18n-api`（含 sources、javadoc）；`common`、`paper`、`velocity`、`testplugins`（含三個子模組）設 `maven.deploy.skip`。
 - 帳密只放在 GitHub repo 的 environment `maven` 的 secret：`REPOSILITE_USERNAME`、`REPOSILITE_TOKEN`。token 要在 Reposilite 建 CI 專用的，只給 `releases`、`snapshots` 寫入權限。setup-java 產生的 `settings.xml` 只寫 `${env.MAVEN_USERNAME}`／`${env.MAVEN_PASSWORD}` 參照，帳密只在 deploy 那一步的環境變數中。
 - 本機測試發佈用 `mvn deploy -DaltDeploymentRepository=local::file:///<資料夾>`，不要從本機直接 deploy 到 Reposilite。
 
@@ -127,11 +129,11 @@ Maven 倉庫（Reposilite，`https://m1-repo.sparxilium.com/`）：
 - actions/checkout 需 v6.0.3 以上才支援 SHA-256 repo。
 
 ## 測試伺服器（ABMPT）
-| instance | 說明 | game port |
-|----------|------|-----------|
-| `essentialsi18n-proxy` | Velocity 4.3.1 proxy，玩家從這裡連線；MySQL | 65002 |
-| `essentialsi18n-b` | proxy 後面的 Folia 後端（只聽 127.0.0.1），含 I18NTest；MySQL | — |
-| `essentialsi18n` | 獨立 Folia 後端，含 I18NTest，使用 SQLite（預設設定） | 65001 |
+| instance | 說明 |
+|----------|------|
+| `essentialsi18n-proxy` | Velocity 4.3.1 proxy，玩家從這裡連線；MySQL |
+| `essentialsi18n-b` | proxy 後面的 Folia 後端，含三個範例插件；MySQL |
+| `essentialsi18n` | 獨立 Folia 後端，含 I18NTest，使用 SQLite（預設設定） |
 
 - 測試 bot 名稱前綴：`EI18N_`。
 - proxy 的 LuckPerms 指令是 `lpv`；proxy console 指令走 Velocircon。

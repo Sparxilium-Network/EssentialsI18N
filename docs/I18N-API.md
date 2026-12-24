@@ -1,14 +1,14 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-08 ｜ 基於 commit：`c645447`
+> 最後修改：2026-12-14 ｜ 基於 commit：`9c30462`
 
-其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugin/`，I18NTest）。
+其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugins/` 的三個範例插件）。
 
 ## 1. 加入相依
 API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
 
 > 目前還沒有正式版。開發期間請改用 snapshots 倉庫 `https://m1-repo.sparxilium.com/snapshots`，
-> 版本寫 `1.0.1-SNAPSHOT`；第一個正式版發佈後再把下面範例的版本換成正式版號。
+> 版本寫 `1.0.2-SNAPSHOT`；第一個正式版發佈後再把下面範例的版本換成正式版號。
 
 **Maven**
 ```xml
@@ -21,7 +21,7 @@ API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀
 <dependency>
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-api</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -35,10 +35,10 @@ repositories {
     }
 }
 dependencies {
-    compileOnly("com.sparxilium:essentialsi18n-api:1.0.1")
+    compileOnly("com.sparxilium:essentialsi18n-api:1.0.2")
 }
 ```
-- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.0.1-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
+- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.0.2-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
 - 倉庫附有 sources 與 javadoc jar，IDE 可直接查看說明。
 - 不要把 API 打包（shade）進自己的插件。
 
@@ -169,45 +169,62 @@ for (Player viewer : Bukkit.getOnlinePlayers()) {
 ## 4. 選用相依
 EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取得 `Optional<I18n>`，沒有時自行回退。
 
-## 5. 範例插件（I18NTest）
-`testplugin/` 示範兩種寫法，同一個功能各寫一次，每個指令一個檔案、彼此不共用，方便並排比較。
-程式在 `testplugin/src/main/java/com/sparxilium/i18ntest/`，註釋與 javadoc 皆為中英雙語。
+## 5. 範例插件（I18NTest-Json／Enum／Replace）
+`testplugins/` 是三個**獨立的範例插件**，各用一種寫法做同樣四個功能，方便並排比較整個插件的寫法。
+三個可以同時裝在同一台伺服器（指令名稱不同）。註釋與 javadoc 皆為中英雙語。
 
-| 功能 | JSON 寫法（`json/`） | enum 寫法（`enums/`） |
-|------|------|------|
-| 殺死玩家，每位玩家收到自己語言的死亡公告 | `/json-kill <玩家>` `JsonKill.java` | `/enum-kill <玩家>` `EnumKill.java` |
-| 治療自己或別人，雙方各自語言 | `/json-heal [玩家]` `JsonHeal.java` | `/enum-heal [玩家]` `EnumHeal.java` |
-| 顯示延遲，依高低選不同文本 | `/json-ping [玩家]` `JsonPing.java` | `/enum-ping [玩家]` `EnumPing.java` |
-| 箱子選單：標題、按鈕、說明依玩家語言 | `/json-menu` `JsonMenu.java` | `/enum-menu` `EnumMenu.java` |
+| 插件 | 原始碼 | 寫法 | 語言檔 |
+|------|------|------|------|
+| I18NTest-Json | `testplugins/json/` | key 寫字串，具名參數 `{player}`＋`Arg.of(...)` | `lang/<語言>.json`（巢狀物件依指令分組） |
+| I18NTest-Enum | `testplugins/enum/` | key 全列在 `Msg` enum，位置參數 `{0}`、`{1}` | `lang/<語言>.yml`（可寫註解說明參數） |
+| I18NTest-Replace | `testplugins/replace/` | `raw()` 取原始文字，自己 `replace("<player_1>", …)` | `lang/<語言>.json` |
 
-| | JSON 寫法 | enum 寫法 |
-|------|------|------|
-| 語言檔 | `lang/json-xxx/<語言>.json` | `lang/enum-xxx/<語言>.yml` |
-| key | 呼叫處直接寫字串 | 列在 `enum`，打錯會編譯失敗，開服時檢查語言檔有沒有漏寫 |
-| 參數 | 具名 `{player}`＋`Arg.of(...)`，翻譯可自由調換順序 | 位置 `{0}`、`{1}` |
-| 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 |
+| 功能 | JSON | enum | replace |
+|------|------|------|------|
+| 殺死玩家，每位玩家收到自己語言的死亡公告 | `/json-kill <玩家>` | `/enum-kill <玩家>` | `/replace-kill <玩家>` |
+| 治療自己或別人，雙方各自語言 | `/json-heal [玩家]` | `/enum-heal [玩家]` | `/replace-heal [玩家]` |
+| 顯示延遲，依高低選不同文本 | `/json-ping [玩家]` | `/enum-ping [玩家]` | `/replace-ping [玩家]` |
+| 箱子選單：標題、按鈕、說明依玩家語言 | `/json-menu` | `/enum-menu` | `/replace-menu` |
 
-以 ping 為例，兩種寫法的差別只在 key 與參數怎麼寫：
+每個插件的結構相同，方便對照：
+- `XxxExamplePlugin`：主類別。`onEnable` 註冊**一個** namespace（`i18ntest-json`／`i18ntest-enum`／`i18ntest-replace`）與 `lang/`，
+  建立四個指令並註冊。
+- `KillCommand`、`HealCommand`、`PingCommand`、`MenuCommand`：各一個指令。
+- `Actions`：共用的遊戲邏輯（治療、依延遲挑文本）。治療指令和選單的治療按鈕用同一段程式、同一則文本；
+  延遲指令和選單的延遲按鈕也一樣。`common.*` 文本（只有玩家可用、console 要指定玩家）由多個指令共用。
+- 各寫法自己的共用文本工具：JSON 直接共用 `Messages`；enum 是 `Msg`（所有 key 的 enum，啟動時檢查語言檔）；
+  replace 是 `Texts`（`get` 取原始文字、`safe` 跳脫值、`parse` 轉 Component）。
+
+| | JSON | enum | replace |
+|------|------|------|------|
+| key | 呼叫處直接寫字串 | `Msg` 常數，打錯會編譯失敗，開服時檢查語言檔有沒有漏寫 | 呼叫處直接寫字串 |
+| 參數 | 具名 `{player}`，翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；意義寫在 `Msg` 常數的 javadoc | 佔位符 `<player_1>`，程式自己 `replace`；值要自己跳脫 |
+| 廣播 | `msg.send(Bukkit.getServer(), key, …)` 一行，API 依每個接收者的語言轉換 | 同 JSON | 要逐一處理每個接收者（各自取文字、replace、送出） |
+| 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 | 習慣「取字串 → replace → 送出」、從舊插件改過來 |
+
+以 ping 為例，三種寫法的差別只在 key 與參數怎麼寫：
 ```java
-// JSON 寫法（json/JsonPing.java）
-String quality = ping < 80 ? "good" : ping < 200 ? "ok" : "bad";
-msg.send(viewer, "ping." + quality, Arg.of("player", target.getName()), Arg.of("ping", ping));
+// JSON（testplugins/json/…/PingCommand.java）
+// "ping": { "good": "<white>{player}</white><gray>: <green>{ping} ms</green> (good)" }
+msg.send(viewer, Actions.pingKey(ping), Arg.of("player", target.getName()), Arg.of("ping", ping));
 ```
 ```java
-// enum 寫法（enums/EnumPing.java）
-private enum Msg {
-    GOOD("ping.good"), OK("ping.ok"), BAD("ping.bad");
-    // init(Messages)：檢查每個 key 在預設語言都有文本；send(Audience, Object...)：轉呼叫 messages.send
-}
-Msg quality = ping < 80 ? Msg.GOOD : ping < 200 ? Msg.OK : Msg.BAD;
-quality.send(viewer, target.getName(), ping);
+// enum（testplugins/enum/…/PingCommand.java）
+// ping:
+//   good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"
+Actions.pingText(ping).send(viewer, target.getName(), ping);   // pingText 回傳 Msg.PING_GOOD／PING_OK／PING_BAD
 ```
-```json
-{ "ping.good": "<white>{player}</white><gray>: <green>{ping} ms</green> (good)" }
+```java
+// replace（testplugins/replace/…/PingCommand.java）
+// "ping": { "good": "<white><player_1></white><gray>: <green><ping> ms</green> (good)" }
+String text = texts.get(viewer, Actions.pingKey(ping))         // = msg.raw(localeOf(viewer), key).orElse(key)
+    .replace("<player_1>", Texts.safe(target.getName()))       // safe = MiniMessage.escapeTags
+    .replace("<ping>", Texts.safe(ping));
+viewer.sendRichMessage(text);
 ```
-```yaml
-ping:
-  good: "<white>{0}</white><gray>: <green>{1} ms</green> (good)"
-```
-- 權限：`i18ntest.json.<功能>`、`i18ntest.enum.<功能>`，或父權限 `i18ntest.json`、`i18ntest.enum`；全部預設不給（OP 也沒有）。
-- I18NTest 只用來參考，不隨正式版發佈。
+- replace 寫法替換進去的值會被當成 MiniMessage 解析：玩家名稱只有英數字與底線所以安全，但聊天內容、物品名稱、暱稱等
+  可自訂的文字一定要先跳脫，否則 `<click:run_command:...>` 這類標籤會生效。JSON／enum 寫法由 API 代入參數，自動跳脫。
+- 選單的標題、物品名稱與說明要的是 `Component`：JSON／enum 用 `component()`；replace 用 `MiniMessage.deserialize`。
+- 權限：`i18ntest.<json|enum|replace>.<kill|heal|ping|menu>`，或父權限 `i18ntest.json`、`i18ntest.enum`、`i18ntest.replace`；console 與 RCON 不需要權限；
+  全部預設不給（OP 也沒有）。
+- 範例插件只用來參考，不隨正式版發佈。

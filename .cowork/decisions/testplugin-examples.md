@@ -1,32 +1,42 @@
-# I18NTest：兩種 API 用法的範例（2026-12-08）
+# 範例插件：三種 API 寫法各一個插件（2026-12-08 起；2026-12-13 拆成三個插件）
 
-I18NTest（`testplugin/`）是給其他插件開發者參考的範例插件，不隨正式版發佈、不上傳 Maven。
+`testplugins/` 是給其他插件開發者參考的範例插件，不隨正式版發佈、不上傳 Maven。
 API 本身的設計見 `api-usability.md`。
 
 ## 目前的樣子
-同一個功能各有 **JSON** 與 **enum** 兩種寫法，每個指令一個檔案，彼此不共用任何東西
-（各自的類別、語言檔資料夾、namespace、權限），打開一個檔案就能看到那個指令的完整寫法。
+三個**獨立插件**，各用一種寫法做同樣四個功能（kill、heal、ping、menu）：
 
-| 功能 | JSON 寫法（`json/`） | enum 寫法（`enums/`） |
-|------|------|------|
-| 殺死玩家＋每人各自語言的死亡公告（只換掉自己指令造成的死亡） | `/json-kill <玩家>` `JsonKill.java` | `/enum-kill <玩家>` `EnumKill.java` |
-| 治療自己或別人（雙方各自語言） | `/json-heal [玩家]` `JsonHeal.java` | `/enum-heal [玩家]` `EnumHeal.java` |
-| 延遲，依高低選不同文本 | `/json-ping [玩家]`：字串組 key `"ping." + quality` | `/enum-ping [玩家]`：`Msg.GOOD/OK/BAD` 常數 |
-| 箱子選單（回出生點、治療、延遲、語言、關閉） | `/json-menu`：`record Button` 列表＋字串 key | `/enum-menu`：`Button` enum 常數各自實作點擊 |
+| 插件 | 模組 | 套件 | namespace | 語言檔 | 權限 |
+|------|------|------|------|------|------|
+| I18NTest-Json | `testplugins/json`（`i18ntest-json`） | `com.sparxilium.i18ntest.json` | `i18ntest-json` | `lang/<語言>.json`，巢狀物件依指令分組 | `i18ntest.json.*` |
+| I18NTest-Enum | `testplugins/enum`（`i18ntest-enum`） | `com.sparxilium.i18ntest.enums` | `i18ntest-enum` | `lang/<語言>.yml`，註解說明 `{0}` | `i18ntest.enum.*` |
+| I18NTest-Replace | `testplugins/replace`（`i18ntest-replace`） | `com.sparxilium.i18ntest.replace` | `i18ntest-replace` | `lang/<語言>.json`，佔位符 `<player_1>` | `i18ntest.replace.*` |
 
-| | JSON 寫法 | enum 寫法 |
-|------|------|------|
-| 語言檔 | `lang/json-xxx/<語言>.json` | `lang/enum-xxx/<語言>.yml`（可寫註解） |
-| key | 呼叫處直接寫字串 | 檔案內 private 巢狀 `enum Msg`，打錯會編譯失敗；建構子呼叫 `Msg.init` 檢查每個 key 在預設語言都有文本 |
-| 參數 | 具名 `{player}`，呼叫端 `Arg.of("player", 值)`；翻譯可自由調換順序 | 位置 `{0}`、`{1}`；每個常數的 javadoc 寫明參數意義 |
-| 優點 | 短、直觀，參數名稱就是文件 | IDE 補全、找使用處，漏寫語言檔開服就失敗 |
-| 缺點 | key 打錯只在執行時顯示 `ns:key` | key 要在 enum 與 YAML 兩邊維護；參數個數與型別都不檢查 |
-
-- namespace 與指令同名（`json-kill`…）。
-- 權限 `i18ntest.json.<功能>`、`i18ntest.enum.<功能>` 共 8 個，父權限 `i18ntest.json`、`i18ntest.enum`，全部 `default: false`。
-- 主類別 `I18nTestPlugin` 只建立 8 個指令物件、註冊事件（kill 的死亡公告、menu 的點擊）與 COMMANDS 生命週期事件裡的指令。
-- 選單以 `InventoryHolder` 辨識，不比對標題（各語言標題不同）；Folia：傳送用 `teleportAsync`、改血量交給目標玩家的排程器。
+- 使用者要求（2026-12-13）：「把三種寫成三個獨立的插件，來更完整分開檢視邏輯（例如這樣有些部分指令間可以共用，
+  而不用考慮到底有多分離）」。所以**插件內可以共用**，插件之間完全不共用。
+- 每個插件結構相同：主類別 `JsonExamplePlugin`／`EnumExamplePlugin`／`ReplaceExamplePlugin`；`KillCommand`、`HealCommand`、
+  `PingCommand`、`MenuCommand`（kill、menu 是 Listener）；`Actions`（治療、依延遲挑文本）。
+- 插件內共用的部分：
+  - 治療指令與選單治療按鈕：同一個 `Actions.heal`、同一則 `heal.self`。延遲指令與選單延遲按鈕：同一個 `Actions.pingKey`（enum 為 `pingText` 回傳 `Msg`）與 `ping.*` 文本。
+  - `common.players-only`（選單）、`common.name-a-player`（heal、ping 的 console 提示，參數為用法）。
+  - 文本工具：JSON 把同一個 `Messages` 傳給每個指令；enum 的 `Msg` 是獨立檔案、所有 key 的 enum（`init` 啟動時檢查）；
+    replace 的 `Texts`（`get` = `raw(localeOf(viewer), key).orElse(key)`、`safe` = `escapeTags`、`parse` = `deserialize`），
+    `replace` 呼叫本身留在指令裡。
+- 死亡公告：JSON／enum 一行 `send(Bukkit.getServer(), …)`（Server 是所有玩家＋console 的 Audience，API 各自轉語言）；
+  replace 要 `forEachAudience` 逐一取文字、replace、送出——這正是 replace 寫法的代價，留著對照。
+- 指令名稱保留前綴（`/json-kill`…），三個插件可同時裝。權限各插件 4 個＋父權限，全部 `default: false`；常數在各插件的 `Permissions`，`.requires` 走 `Permissions.allowed`：console 與 RCON 放行，玩家與指令方塊看權限（開發指引 A.5／D.3）。
+- `testplugins/pom.xml`（`i18ntest-parent`）放共同的相依、resource filtering（只過濾 `paper-plugin.yml`）、LICENSE 打包、`maven.deploy.skip`；
+  子模組 pom 只有 artifactId 與 name（`finalName` = `${project.name}-${project.version}`）。
+- 選單以 `InventoryHolder` 辨識，不比對標題；Folia：傳送用 `teleportAsync`、改血量交給目標玩家的排程器，點擊事件已在玩家執行緒。
+- replace 寫法源自使用者要求（2026-12-13）：「能做有個範例是 `String msg = getkey("keyname.name"); msg.replace(<player_1>,player)` 給我看嗎」→「做成第三種範例」。
 - 沒有採用 enum／typed 輔助類別進 API：只當使用端範例（見 `api-usability.md`「結論」）。
+
+| | JSON | enum | replace |
+|------|------|------|------|
+| key | 呼叫處直接寫字串 | `Msg` 常數，打錯編譯失敗；`Msg.init` 檢查每個 key 在預設語言都有文本 | 呼叫處直接寫字串 |
+| 參數 | 具名 `{player}`＋`Arg.of`；翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；常數 javadoc 寫明意義 | `<player_1>`＋`String.replace`；值要自己 `Texts.safe` |
+| 優點 | 短、直觀，參數名稱就是文件 | IDE 補全、找使用處，漏寫語言檔開服就失敗 | 最直覺：取字串 → replace → 送出 |
+| 缺點 | key 打錯只在執行時顯示 `ns:key` | key 要在 enum 與 YAML 兩邊維護；參數個數與型別都不檢查 | 忘了跳脫就有標籤注入風險；漏 replace 會原樣顯示 `<player_1>`；廣播要自己逐一處理 |
 
 ## 註釋慣例（2026-12-08，使用者要求「整個插件都做中英雙語註釋，加上 javadoc @param，javadoc 也做雙語」）
 - 所有 Java 檔：類別、方法、建構子、事件處理器都有 javadoc，`@param`／`@return` 寫成「English / 中文」；
@@ -47,6 +57,9 @@ API 本身的設計見 `api-usability.md`。
 | 2026-12-08 | 改成實用範例：擊殺公告（JSON）、伺服器選單（enum）；刪除 typed | `2cc2dfe` |
 | 2026-12-08 | 每個功能兩種寫法、每個指令一個檔案（目前的樣子） | `36dbbbc` |
 | 2026-12-08 | 中英雙語註釋、雙語 javadoc `@param`／`@return` | `e22ca18`、`d3c714d` |
+| 2026-12-11 | 試做：9 個子代理（Opus／Sonnet／Haiku 各 3）在 `styles/` 寫 9 種 JSON 寫法（巢狀、型別包裝、共用 namespace、key 常數、陣列多行、單複數 key、程式內英文預設、title／action bar、廣播）；使用者「都不是很滿意」→ 全部移除，未 commit，程式無法取回 | — |
+| 2026-12-13 | 第三種 replace 寫法：`raw()`＋`String.replace("<player_1>", …)`＋`sendRichMessage`（當時在單一 testplugin 內，每個指令一個檔案） | 未單獨 commit |
+| 2026-12-13 | 拆成三個獨立插件 `testplugins/{json,enum,replace}`，插件內共用 `Actions`、文本工具與 `common.*`；刪除 `testplugin/` | 本次 |
 
 ## 驗證
 - 2026-12-08，`essentialsi18n-proxy` + `essentialsi18n-b`，bot `EI18N_En`（en_us）、`EI18N_Tw`（zh_tw）經 proxy：
@@ -57,4 +70,20 @@ API 本身的設計見 `api-usability.md`。
   - 兩個選單中英文標題（含「（JSON）」「（enum）」）、按鈕、說明參數（延遲、語言）與點擊回饋皆正確，物品無法被拿走。
   - 加上雙語註釋後重新部署，`/enum-kill`、`/json-heal` 正常。javadoc 那次（`d3c714d`）只改註釋，未重新部署。
 - bot 的 LuckPerms 權限：`i18ntest.json`、`i18ntest.enum`；舊的 `i18ntest.use`、`.typed`、`killplayer`、`menu` 已 unset。
+- 2026-12-13，同一組伺服器（EssentialsI18N、I18NTest 都換成 1.0.1）：啟動 0 error；bot 權限加 `i18ntest.replace`。
+  - En `/replace-kill EI18N_Tw` → En 收到 "You killed EI18N_Tw." 與英文公告，Tw 收到「EI18N_Tw 被 EI18N_En 制裁了」，console 為英文。
+  - Tw `/replace-heal EI18N_En` → Tw「你治療了 EI18N_En。」、En "EI18N_Tw healed you."；Tw `/replace-ping` 中文（良好）。
+  - `/replace-menu`：Tw 中文標題「伺服器選單（replace）」、延遲與語言說明有代入，點語言按鈕回中文；En 點延遲回英文。顏色標籤皆正確解析。
+  - console／RCON 執行 `replace-ping`、`json-ping` 當時是 Unknown command（只用 `hasPermission`，違反開發指引 A.5），2026-12-13 已修正，見下。
+- 2026-12-13 三個獨立插件：`essentialsi18n-b` 移除舊 I18NTest、部署 I18NTest-Json／Enum／Replace 1.0.1，重啟 0 error，三個都 Enabling。
+  - En 對 Tw 執行 json／enum／replace-kill：En 收到 "You killed EI18N_Tw." 與英文公告，Tw 三次都收到「EI18N_Tw 被 EI18N_En 制裁了」，console 三次英文公告。
+  - Tw 對 En 執行三種 heal：Tw「你治療了 EI18N_En。」、En "EI18N_Tw healed you."（各三次）。json／enum-ping 中文、replace-ping（En 查 Tw）英文。
+  - enum-menu（Tw）中文；治療按鈕回「已補滿血量與飽食度。」、延遲按鈕回「EI18N_Tw 的延遲：1 毫秒（良好）」（與指令共用的文本）。
+    json-menu（Tw）中文、顏色正確，語言按鈕回中文。replace-menu（En）英文、顏色正確，治療／延遲按鈕回英文。
 - **未驗證**：缺 key 時插件啟用失敗（只有 jshell 以假的 `Messages` 測過檢查邏輯）；Velocity 端沒有範例插件。
+- 2026-12-13 依開發指引 v5 檢查：範例插件的 `.requires` 只用 `hasPermission`，console／RCON 無法執行（違反 A.5）→ 三個插件各加 `Permissions`（常數＋`allowed()`）。依 D.3.7 實測（En 無權限）：
+  - 無權限：`/json-ping`、`/enum-kill`、`/replace-menu` 皆 Unknown command。
+  - `op` 後：`/json-ping`、`/replace-kill` 仍 Unknown command；測完 `deop`。
+  - 只給 `i18ntest.json.ping`：`/json-ping` 可用（"EI18N_En: 1 ms (good)"），`/json-kill` 仍被擋。
+  - RCON：`json-ping` 回 "Console must name a player: /json-ping <player>"、`replace-ping EI18N_En` 回英文延遲、`enum-heal EI18N_En` 成功（bot 收到 "Rcon healed you."）。
+  - 測完 `permission clear` 兩個 bot、移除 bot。

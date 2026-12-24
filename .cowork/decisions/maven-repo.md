@@ -5,10 +5,10 @@
 
 ## 實作決定
 - 倉庫：Reposilite。2026-12-07 以匿名 GET 確認 `/api/maven/details` 列出 `releases`、`snapshots`，兩者可匿名讀取；`private` 回 401（不使用）。
-- 只發佈 **parent pom 與 `essentialsi18n-api`**：其他插件只需要 API；api 的 pom 繼承 parent（adventure-api 版本與 scope 來自 parent 的 dependencyManagement），所以 parent pom 也要發佈。`common`、`paper`、`velocity`、`testplugin` 設 `maven.deploy.skip=true`。api 附 sources 與 javadoc jar。
+- 只發佈 **parent pom 與 `essentialsi18n-api`**：其他插件只需要 API；api 的 pom 繼承 parent（adventure-api 版本與 scope 來自 parent 的 dependencyManagement），所以 parent pom 也要發佈。`common`、`paper`、`velocity`、`testplugins`（2026-12-13 前為 `testplugin`）設 `maven.deploy.skip=true`。api 附 sources 與 javadoc jar。
 - 版本：
   - `releases`：只放正式版 `X.Y.Z`，由推送 tag `X.Y.Z` 觸發 `release.yml`（tag 必須等於 pom 版本）。
-  - `snapshots`：推到 `main` 時以 `X.Y.Z-SNAPSHOT` 發佈（CI 內用 versions-maven-plugin 2.26.0 暫改版本，不 commit）。pom 版本代表下一個正式版，所以 `1.0.1-SNAPSHOT` 正好在 `1.0.0` 之後、`1.0.1` 之前。
+  - `snapshots`：推到 `main` 時以 `X.Y.Z-SNAPSHOT` 發佈（CI 內用 versions-maven-plugin 2.26.0 暫改版本，不 commit）。pom 版本代表下一個正式版，所以 `1.0.2-SNAPSHOT` 正好在 `1.0.1` 之後、`1.0.2` 之前。
   - **不放 `-dev.N`**：Maven 不認得 `dev`，會排在正式版之後。`-dev.N` 只用於 GitHub pre-release。
 - GitHub Pages 方案捨棄：使用者已有自架倉庫；Pages 每次部署整站替換，保留舊版要另外維護分支。
 - 外掛版本釘選：maven-deploy-plugin 3.1.4、maven-source-plugin 3.4.0、maven-javadoc-plugin 3.12.0（2026-12-07 查 Maven Central 的最新穩定版，不用 4.0.0-beta）。
