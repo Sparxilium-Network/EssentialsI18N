@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-14 ｜ 基於 commit：`9c30462`
+> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugins/` 的三個範例插件）。
 
@@ -226,5 +226,5 @@ viewer.sendRichMessage(text);
   可自訂的文字一定要先跳脫，否則 `<click:run_command:...>` 這類標籤會生效。JSON／enum 寫法由 API 代入參數，自動跳脫。
 - 選單的標題、物品名稱與說明要的是 `Component`：JSON／enum 用 `component()`；replace 用 `MiniMessage.deserialize`。
 - 權限：`i18ntest.<json|enum|replace>.<kill|heal|ping|menu>`，或父權限 `i18ntest.json`、`i18ntest.enum`、`i18ntest.replace`；console 與 RCON 不需要權限；
-  全部預設不給（OP 也沒有）。
+  全部預設不給（OP 也沒有）。完整的指令與權限表見 [PERMISSIONS.md](PERMISSIONS.md)。
 - 範例插件只用來參考，不隨正式版發佈。

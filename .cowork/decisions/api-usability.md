@@ -30,7 +30,7 @@ Component line = msg.component(viewer, "kill", Arg.of("killer", k), Arg.of("vict
   `I18n.registerDefaults(ns, locale, InputStream yaml)`；`Messages.registerResources(anchor, dir[, locales…])`。
   既有方法不變，舊寫法照常可用。
 - 判斷玩家：`audience.get(Identity.UUID)`。Paper `Player` 有；Velocity 4.3.1 的 `ConnectedPlayer` 以
-  `PointersSupplier` 提供 `Identity.UUID`（2026-12-07 用 javap 查 `reference-only/velocity-4.3.1-45.jar` 確認）；console 沒有 → 預設語言。
+  `PointersSupplier` 提供 `Identity.UUID`（2026-12-07 用 javap 查 `.reference-only/velocity-4.3.1-45.jar` 確認）；console 沒有 → 預設語言。
 - `send` 用 `forEachAudience` 拆開群組，所以 `Server`、`World` 也能直接用。
 - 語言檔：`<dir>/<語言代碼>.yml` 或 `.json`，巢狀 → `a.b`，清單／陣列 → 以換行連接。直接讀 anchor 類別所在的 jar（`CodeSource`），
   不經 ClassLoader，避免 Paper `join-classpath` 時讀到 EssentialsI18N 或其他插件的同名檔。同一語言兩種檔案並存時拋出例外。

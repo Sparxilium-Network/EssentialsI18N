@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-07 ｜ 基於 commit：`371c493`
+> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -28,6 +28,8 @@
 設為 `true` 時，插件註冊的預設文本也會寫入資料庫，可以直接在資料庫查看、編輯所有文本，proxy 也能顯示只裝在後端的插件文本。
 
 ## 指令與權限
+完整的指令、參數格式、權限與授權範例見 [docs/PERMISSIONS.md](docs/PERMISSIONS.md)。
+
 | 後端指令 | Velocity 指令 | 權限 | 預設 | 說明 |
 |----------|---------------|------|------|------|
 | `/lang [語言\|auto]` | `/vlang [語言\|auto]` | `essentialsi18n.lang` | 無（需授權） | 查看或選擇自己的語言；`auto` 改回使用客戶端語言 |
@@ -39,7 +41,6 @@
 - 修改過的文本與玩家語言會立即寫入資料庫，但**其他伺服器不會自動更新**；請在其他伺服器執行 `reload`。玩家的語言選擇例外，玩家下次登入時會自動套用。
 - **所有權限預設都不給（OP 也沒有）**，需用 LuckPerms 等權限插件授權，例如 `lp user <玩家> permission set essentialsi18n.lang true`；想讓所有玩家都能選語言，就把 `essentialsi18n.lang` 給 default 群組。
 - 後端的 console 與 RCON 不受限制，可直接使用 `/i18n`。Velocity 的 console 本來就擁有所有權限。
-- 所有玩家輸入（語言代碼、namespace、key、文本）都先經過格式驗證，再以參數化查詢寫入資料庫，不會造成 SQL 注入；文本參數以純文字插入，不會被解析成 MiniMessage 標籤。
 
 ## 給插件開發者
 見 [docs/I18N-API.md](docs/I18N-API.md)。

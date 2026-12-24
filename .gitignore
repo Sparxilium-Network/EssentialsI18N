@@ -1,6 +1,8 @@
 # Secrets / local-only
 .mcp.json
 .env
+.reference-only/
+.cowork-internal/
 reference-only/
 
 # Agent-private directories

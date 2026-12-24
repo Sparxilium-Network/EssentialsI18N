@@ -2,7 +2,7 @@
 
 ## 命名與平台（使用者確認）
 - name `EssentialsI18N`、groupId `com.sparxilium`、package `com.sparxilium.essentialsi18n`、權限前綴 `essentialsi18n.`。
-- 平台：Folia 26.2（`reference-only/folia-26.2-7.jar`）。folia-api 沒有 26.2 → 相依 paper-api `26.2.build.135-stable` + `folia-supported: true`。另支援 Velocity 4.3.1（見 `velocity-support.md`）。
+- 平台：Folia 26.2（`.reference-only/folia-26.2-7.jar`）。folia-api 沒有 26.2 → 相依 paper-api `26.2.build.135-stable` + `folia-supported: true`。另支援 Velocity 4.3.1（見 `velocity-support.md`）。
 - 建置：Maven（本機沒有 Gradle），Java 25。
 
 ## 授權與 Git（使用者要求，2026-12-06）
@@ -19,7 +19,7 @@
   | `39e6bb0` | `ad19ef3` | Add SQLite storage and make default-text persistence opt-in |
   | `6351910` | `dd7d270` | Make permissions default-deny and coalesce language writes |
 
-- 舊 SHA-1 repo 備份：`C:\code\EssentialsI18N-sha1-backup.git`（bare mirror，確認無誤後可刪）。
+- 舊 SHA-1 repo 另有本機備份（bare mirror，確認無誤後可刪）。
 - Remote：`origin` = `https://github.com/Sparxilium-Network/EssentialsI18N.git`（GitHub 上已是 SHA-256 repo），主分支 `main`。遠端原本只有 GitHub 建立時的 `Initial commit`（只有 LICENSE），以 `--allow-unrelated-histories` 合併；LICENSE 衝突只差一處換行，採遠端版本。本機分支 `master` 已改名為 `main`。push 一律等使用者明確要求。
 
 ## 測試環境（ABMPT）
@@ -29,8 +29,8 @@
 | `essentialsi18n-proxy` | Velocity 4.3.1 proxy | MySQL |
 | `essentialsi18n-b` | proxy 後的 Folia 後端，含 I18NTest-Json／Enum／Replace（2026-12-13 起） | MySQL（與 proxy 共用） |
 
-- 插件以 `reference-only/` 為準，除 core jar 外全部必裝：abmbt-uuid-convert、FreedomChat、LuckPerms、NextEco、VaultUnlocked、ViaVersion、ViaBackwards。建立 instance 時 `default_plugins: []`。
-- `reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）、NextEco（`nexteco_`）用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。
+- 插件以 `.reference-only/` 為準，除 core jar 外全部必裝（FreedomChat、LuckPerms、VaultUnlocked、ViaVersion、ViaBackwards 等，以資料夾內容為準）。建立 instance 時 `default_plugins: []`。
+- `.reference-only/.env` 有資料庫設定 → LuckPerms（prefix `luckperms_`）等插件用 MySQL；proxy 與後端共用 LuckPerms 資料庫，權限全網一致（proxy 端指令 `lpv`）。密碼一律以腳本經 MCP 寫入，不進對話。
 - 測試 bot 一律用 `EI18N_` 前綴（早期 `EI18N_Bot_1`；之後 `EI18N_En`＝en_us、`EI18N_Tw`＝zh_tw），只操作自己的 bot，測完移除。
 - 只操作本專案的 instance（`essentialsi18n*`），不碰其他專案的 instance。
 - ABMPT `file_write` 不建父資料夾：插件資料夾要先開機一次才存在，再寫設定、重開。

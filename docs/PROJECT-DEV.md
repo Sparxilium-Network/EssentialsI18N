@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-14 ｜ 基於 commit：`9c30462`
+> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -72,6 +72,7 @@ mvn package
 
 ## 慣例
 - 權限命名 `essentialsi18n.<功能>`，常數集中在 `common` 的 `Permissions`。
+- 新增或修改指令、權限時，要一起更新 [PERMISSIONS.md](PERMISSIONS.md)。
 - Paper：每個指令用 `.requires(...)` 檢查，並在 `paper-plugin.yml` 宣告、加入 `essentialsi18n.*` 的 `children`。
 - **所有權限預設不給（含 OP）**：`paper-plugin.yml` 一律 `default: false`；給了才能用。
 - Paper 的 console／RCON 只算 OP，拿不到 `default: false` 的權限，因此 `.requires` 統一走 `allowed(src, perm)`：console 與 RCON 放行，其他（玩家、指令方塊）看 `hasPermission`。
