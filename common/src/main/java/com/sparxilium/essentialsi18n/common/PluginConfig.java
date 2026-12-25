@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.yaml.snakeyaml.Yaml;
@@ -26,6 +27,14 @@ public record PluginConfig(String defaultLocale, StorageConfig storage) {
     private static final Pattern PREFIX = Pattern.compile("[A-Za-z0-9_]{0,32}");
     private static final Pattern DB_NAME = Pattern.compile("[A-Za-z0-9_$-]{1,64}");
     private static final Pattern HOST = Pattern.compile("[A-Za-z0-9.:\\[\\]_-]{1,253}");
+
+    /**
+     * Allowed values of {@code ssl-mode}; the value goes into the JDBC URL. The driver's {@code allow} is left out on
+     * purpose: it falls back to an unencrypted connection, which an attacker on the network could force.
+     * <br>{@code ssl-mode} 允許的值；這個值會放進 JDBC URL。刻意不提供 driver 的 {@code allow}：
+     * 它會退回未加密連線，網路上的攻擊者可以藉此迫使連線不加密。
+     */
+    static final Set<String> SSL_MODES = Set.of("verify-full", "verify-ca", "trust", "disable");
 
     /** Where data is stored. <br>資料儲存的位置。 */
     public enum StorageType {
@@ -58,11 +67,11 @@ public record PluginConfig(String defaultLocale, StorageConfig storage) {
      * @param database database name / 資料庫名稱
      * @param username user / 使用者
      * @param password password; never logged / 密碼；不會寫進日誌
-     * @param useSsl   whether to use TLS / 是否使用 TLS
+     * @param sslMode  one of {@link #SSL_MODES} / {@link #SSL_MODES} 其中之一
      * @param poolSize maximum connections (at least 1) / 最大連線數（至少 1）
      */
     public record MysqlConfig(String host, int port, String database, String username, String password,
-                              boolean useSsl, int poolSize) {
+                              String sslMode, int poolSize) {
         /**
          * Omits the username and password so the config can be logged safely.
          * <br>不輸出帳號與密碼，可以安全地寫進日誌。
@@ -135,11 +144,20 @@ public record PluginConfig(String defaultLocale, StorageConfig storage) {
             str(my, "database", "minecraft"),
             str(my, "username", "root"),
             str(my, "password", ""),
-            bool(my, "use-ssl", false),
+            // Encrypted and verified unless changed explicitly, also when the config does not have the setting
+            // 除非明確修改，否則一律加密並驗證憑證；設定檔沒有這一項時也是
+            str(my, "ssl-mode", "verify-full").trim().toLowerCase(Locale.ROOT),
             Math.max(1, integer(my, "pool-size", 4)));
         if (type == StorageType.MYSQL) {
             require(DB_NAME, mysql.database(), "storage.mysql.database");
             require(HOST, mysql.host(), "storage.mysql.host");
+            if (!SSL_MODES.contains(mysql.sslMode())) {
+                throw new IOException("Invalid storage.mysql.ssl-mode in config.yml: use verify-full, verify-ca, trust or disable");
+            }
+            if (my.containsKey("use-ssl")) {
+                logger.warn("storage.mysql.use-ssl is no longer read; using ssl-mode: {}. "
+                    + "Remove use-ssl from config.yml and set ssl-mode instead.", mysql.sslMode());
+            }
         }
         return new PluginConfig(defaultLocale,
             new StorageConfig(type, bool(storage, "store-default-texts", false), prefix, mysql));

@@ -6,7 +6,7 @@
 
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-parent</artifactId>
-    <version>1.0.2</version>
+    <version>1.1.0</version>
     <packaging>pom</packaging>
     <name>EssentialsI18N Parent</name>
 
@@ -40,7 +40,7 @@
         <slf4j.version>2.0.17</slf4j.version>
         <!-- 以下會 shade 並 relocate 進插件 jar -->
         <hikaricp.version>7.1.0</hikaricp.version>
-        <mariadb.version>3.5.11</mariadb.version>
+        <mariadb.version>4.0.0</mariadb.version>
         <libs.package>com.sparxilium.essentialsi18n.libs</libs.package>
     </properties>
 

@@ -16,7 +16,7 @@
 - 參數用 MiniMessage `Placeholder.unparsed`／`component` 代入，不拼字串，防止玩家輸入被解析成標籤（如 click/run_command）。
 - API 獨立 `api` 模組、不 relocate；Provider 為 static holder，只允許註冊一次。
 - Velocity 在建構子完成初始化與 API 註冊（相依插件的 ProxyInitializeEvent 順序不保證時仍可取得）。
-- 資料庫：MariaDB Connector/J 3.5.11+ HikariCP 7.1.0（relocate）；後來加入 SQLite 並設為預設（見 `storage-modes.md`）。連不上 → memory-only，不中止插件。
+- 資料庫：MariaDB Connector/J 3.5.11（2026-12-25 升 4.0.0）+ HikariCP 7.1.0（relocate）；後來加入 SQLite 並設為預設（見 `storage-modes.md`）。連不上 → memory-only，不中止插件。
 - 設定檔用 SnakeYAML 讀（兩平台都有提供），兩平台同一格式；預設檔放在 jar 的 `essentialsi18n/config.yml`，避免與其他 jar 的 `config.yml` 撞名。
 
 ## 踩到的問題

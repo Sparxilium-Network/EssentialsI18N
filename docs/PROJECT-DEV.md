@@ -7,7 +7,7 @@
 - Paper：`io.papermc.paper:paper-api:26.2.build.135-stable`（`provided`）。Folia 沒有 26.2 的 `folia-api`，以 paper-api 搭配 `folia-supported: true`。
 - Velocity：`com.velocitypowered:velocity-api:4.3.1`（`provided`）。
 - 平台提供（`provided`）：Adventure／MiniMessage 5.2.0、SnakeYAML、slf4j。
-- 打包進 jar 並 relocate 到 `com.sparxilium.essentialsi18n.libs`：HikariCP、MariaDB Connector/J。
+- 打包進 jar 並 relocate 到 `com.sparxilium.essentialsi18n.libs`：HikariCP、MariaDB Connector/J 4.0.0。
 - SQLite driver（`org.xerial:sqlite-jdbc` 3.49.1.0）：Paper／Folia 由伺服器提供；**只有 Velocity jar 內附**（約 13 MB，不可 relocate，因為原生程式庫的 JNI 名稱綁定 `org.sqlite`）。
 
 ## 建置
@@ -41,6 +41,7 @@ mvn package
   - 尚未存進資料庫的內容放在 `PendingWrites`，同一個對象只留最新的值。寫入失敗會保留並重試（間隔 5 到 60 秒）；資料庫正常卻連續 5 次拒絕同一筆時才放棄並記錄。
   - 登入重讀與 `reload` 以尚未存的內容為準，不會被資料庫的舊資料蓋掉。
   - 玩家語言即使和記憶體相同也要寫入，因為資料庫那一列可能已被其他伺服器改掉。
+- **加密**（MySQL）：`ssl-mode` 預設 `verify-full`（加密並驗證憑證），設定檔沒寫時也是；只接受 `verify-full`、`verify-ca`、`trust`、`disable`，其他值拒絕載入。不提供 driver 的 `allow`，因為它會退回明文。做不到就連線失敗並以 memory-only 運作，不會自動改用明文。啟動日誌會寫出資料庫回報的加密狀態。
 - **逾時**（MySQL）：連線 4 秒、等待回應 10 秒、取得連線池連線 5 秒。資料庫卡死時，登入最多等約 10 秒，之後沿用記憶體中的語言。
 - **同步**：不自動同步其他伺服器的快取，需 `/i18n reload`。例外：玩家登入時（Paper `AsyncPlayerPreLoginEvent`、Velocity `LoginEvent`）重新讀取該玩家的語言。
 - **參數格式化**（`TextFormatter`）：`{n}` 轉成 `<argN>` 標籤；具名參數 `{name}`（API 的 `Arg`）只在有傳入時轉成 `<ph_name>`。兩者都以 MiniMessage placeholder 代入（字串用 `unparsed`），避免標籤注入。不可改成字串拼接。
@@ -104,7 +105,7 @@ mvn package
 ## 版本號
 - 格式 `主版本.中版本.小版本`，只寫在 parent `pom.xml`（子模組的 `<parent><version>` 要一起改）；描述檔與 `BuildConstants` 由建置帶入。不加 `-SNAPSHOT`。
 - 主版本只有專案擁有者能改；新功能、新指令、設定或資料表／API 變動升中版本（小版本歸零）；修 bug、文件、重構升小版本。一輪工作只升一次。
-- 目前 pom 版本 `1.0.2`，CI 發佈 `1.0.2-SNAPSHOT` 與 `1.0.2-dev.N`。
+- 目前 pom 版本 `1.1.0`，CI 發佈 `1.1.0-SNAPSHOT` 與 `1.1.0-dev.N`。
 - pom 的版本代表**下一個要發佈的正式版**。CI 的開發版自動加上 `-dev.N`（N = GitHub Actions run_number），依 SemVer：`1.0.0` < `1.0.1-dev.9` < `1.0.1-dev.10` < `1.0.1`，新舊不會混在一起。
 - 正式版由專案擁有者決定何時發佈：推送 tag `X.Y.Z`（必須等於 pom 版本）即觸發 `release.yml`。發佈後 pom 要升到下一個版本，否則之後的開發版會排在已發佈的正式版之前，snapshot 也會變成已發佈版本的 `-SNAPSHOT`。
 - Maven 倉庫只放正式版 `X.Y.Z` 與 `X.Y.Z-SNAPSHOT`，**不放 `-dev.N`**：Maven 不認得 `dev`，會把 `1.0.1-dev.3` 排在 `1.0.1` 之後。

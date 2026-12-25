@@ -165,9 +165,9 @@ public final class SqlStorage implements I18nStorage {
         HikariConfig hikari = new HikariConfig();
         hikari.setDriverClassName("org.mariadb.jdbc.Driver");
         hikari.setJdbcUrl("jdbc:mariadb://" + config.host() + ":" + config.port() + "/" + config.database()
-            // use-ssl: verify-full checks the certificate and host name
-            // use-ssl：verify-full 會檢查憑證與主機名稱
-            + "?sslMode=" + (config.useSsl() ? "verify-full" : "disable")
+            // Always explicit; PluginConfig only accepts its SSL_MODES
+            // 一律明確指定；PluginConfig 只接受 SSL_MODES 裡的值
+            + "?sslMode=" + config.sslMode()
             // Without these a frozen database would block a login or the only write thread forever
             // 沒有這兩個逾時，資料庫卡死時會永遠卡住登入或唯一的寫入執行緒
             + "&connectTimeout=4000&socketTimeout=10000");
@@ -179,10 +179,42 @@ public final class SqlStorage implements I18nStorage {
         hikari.setPassword(config.password());
         hikari.setMaximumPoolSize(config.poolSize());
         hikari.setMinimumIdle(1);
-        SqlStorage storage = new SqlStorage(Dialect.MYSQL, hikari, tablePrefix);
+        SqlStorage storage;
+        try {
+            storage = new SqlStorage(Dialect.MYSQL, hikari, tablePrefix);
+        } catch (SQLException | RuntimeException e) {
+            if (!config.sslMode().equals("disable")) {
+                logger.error("Could not connect to MySQL with TLS. If the database does not support TLS or its certificate "
+                    + "cannot be verified, fix that on the database, or set storage.mysql.ssl-mode to disable (unencrypted).");
+            }
+            throw e;
+        }
         logger.info("Using MySQL storage {}:{}/{} (tables {}, {})",
             config.host(), config.port(), config.database(), storage.texts, storage.players);
+        storage.logEncryption(logger);
         return storage;
+    }
+
+    /**
+     * Logs whether the connection is really encrypted, as reported by the database.
+     * <br>記錄連線是否真的有加密，以資料庫回報的為準。
+     *
+     * @param logger the platform logger / 平台的 logger
+     */
+    private void logEncryption(Logger logger) {
+        try (Connection c = dataSource.getConnection(); Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")) {
+            String cipher = rs.next() ? rs.getString(2) : null;
+            if (cipher == null || cipher.isEmpty()) {
+                logger.warn("The MySQL connection is NOT encrypted (storage.mysql.ssl-mode)");
+            } else {
+                logger.info("The MySQL connection is encrypted ({})", cipher);
+            }
+        } catch (SQLException e) {
+            // Information only: never stop the plugin because of it
+            // 只是資訊，不因此中止插件
+            logger.warn("Could not check whether the MySQL connection is encrypted: {}", e.getMessage());
+        }
     }
 
     /**

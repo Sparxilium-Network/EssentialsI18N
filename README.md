@@ -1,6 +1,6 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
@@ -23,6 +23,12 @@
 |----------------|------|------|
 | `sqlite`（預設） | 單台伺服器 | 存在插件資料夾的 `data.db`，不需要另外設定 |
 | `mysql` | proxy＋多台後端 | 填入 `storage.mysql` 的連線資訊。所有伺服器請連**同一個資料庫、同一個 `table-prefix`**，才會共用玩家的語言選擇與自訂文本 |
+
+MySQL 連線**預設加密並驗證憑證**（`storage.mysql.ssl-mode: verify-full`）；1.1.0 之前預設不加密。
+- 資料庫沒有 TLS 或憑證無法驗證時會連不上，插件改以不儲存資料的模式運作，日誌會說明原因。請先在資料庫啟用 TLS；只有資料庫在同一台機器或可信任的網路時，才改成 `ssl-mode: disable`（不加密）。
+- 舊的 `use-ssl` 設定已不再讀取，更新後一律依 `ssl-mode`，沒寫就是 `verify-full`。
+- 自簽憑證在 MariaDB 11.4 以上可直接使用，但資料庫帳號必須有密碼。
+- 啟動日誌出現 `The MySQL connection is encrypted` 就表示已加密。
 
 `storage.store-default-texts`（預設 `false`）：資料庫只存管理員覆寫的文本與玩家語言。
 設為 `true` 時，插件註冊的預設文本也會寫入資料庫，可以直接在資料庫查看、編輯所有文本，proxy 也能顯示只裝在後端的插件文本。

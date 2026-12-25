@@ -20,3 +20,10 @@
 - SQLite／Velocity（proxy 沿用舊格式設定）：log 出現舊 `database` 區段警告並改用 SQLite；`/vlang zh_tw` → 重開 proxy 後仍為 zh_tw（內附 driver 與原生程式庫可正常載入）。
 - MySQL（proxy＋`essentialsi18n-b` 改新格式 `type: mysql`）：兩台 `Using MySQL storage`；後端 `/lang zh_tw` → proxy `vi18n reload`（0 筆文本、1 位玩家）→ `/vlang` 顯示 zh_tw（自選）。proxy `vi18n get i18ntest welcome zh_tw` → No text（預設文本不入庫的預期代價）。
 - 未在本輪實測：`store-default-texts: true`（行為同前一版，前一版已驗證）。
+
+## MySQL 預設加密（2026-12-25，1.1.0，使用者決定）
+- driver 3.5.11 → 4.0.0；`use-ssl` 改為 `ssl-mode`，預設 `verify-full`，設定檔沒寫也一樣；白名單 `verify-full`／`verify-ca`／`trust`／`disable`，其他值拒絕載入。舊的 `use-ssl` 不再讀取，出現時記錄警告。
+- 不提供「先試加密、不行就明文」：那樣中間人可以迫使連線降級，管理員也不會發現。
+- 啟動時以 `SHOW SESSION STATUS LIKE 'Ssl_cipher'` 記錄實際狀態，沒加密時是 WARN。
+- 實測（MariaDB 11.8.6，TLS 1.3）：後端寫 `ssl-mode: verify-full`、proxy 不寫，兩邊日誌都是已加密，語言儲存與重連正常；proxy 執行 `vi18n reload` 後不必重連就讀到後端剛改的語言。模擬沒有 TLS 的資料庫：連線失敗並提示原因，不會改用明文。
+- 沒有測到：Oracle MySQL、MariaDB 11.4 之前的版本（自簽憑證可能無法通過驗證）。

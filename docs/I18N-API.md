@@ -8,7 +8,7 @@
 API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
 
 > 目前還沒有正式版。開發期間請改用 snapshots 倉庫 `https://m1-repo.sparxilium.com/snapshots`，
-> 版本寫 `1.0.2-SNAPSHOT`；第一個正式版發佈後再把下面範例的版本換成正式版號。
+> 版本寫 `1.1.0-SNAPSHOT`；第一個正式版發佈後再把下面範例的版本換成正式版號。
 
 **Maven**
 ```xml
@@ -21,7 +21,7 @@ API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀
 <dependency>
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-api</artifactId>
-    <version>1.0.2</version>
+    <version>1.1.0</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -35,10 +35,10 @@ repositories {
     }
 }
 dependencies {
-    compileOnly("com.sparxilium:essentialsi18n-api:1.0.2")
+    compileOnly("com.sparxilium:essentialsi18n-api:1.1.0")
 }
 ```
-- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.0.2-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
+- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.1.0-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
 - 倉庫附有 sources 與 javadoc jar，IDE 可直接查看說明。
 - 不要把 API 打包（shade）進自己的插件。
 

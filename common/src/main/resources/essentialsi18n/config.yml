@@ -36,9 +36,19 @@ storage:
     database: minecraft
     username: root
     password: ''
-    # true: require TLS and verify the server certificate
-    # true 時要求 TLS 並驗證伺服器憑證
-    use-ssl: false
+    # Encryption (TLS) of the connection. There is no fallback: if the mode cannot be met, the connection fails.
+    #   verify-full: encrypted, certificate and host name verified (recommended)
+    #   verify-ca:   encrypted, certificate verified, host name not
+    #   trust:       encrypted, but the certificate is not verified
+    #   disable:     NOT encrypted; only for a database without TLS on the same machine or a trusted network
+    # MariaDB 11.4+ with a self-signed certificate works with verify-full as long as the account has a password.
+    # 連線加密（TLS）。做不到指定的模式就連線失敗，不會自動降級。
+    #   verify-full：加密，並驗證憑證與主機名稱（建議）
+    #   verify-ca：  加密，驗證憑證，不驗證主機名稱
+    #   trust：      加密，但不驗證憑證
+    #   disable：    不加密；只在資料庫沒有 TLS，而且在同一台機器或可信任的網路時使用
+    # MariaDB 11.4 以上使用自簽憑證時，帳號有密碼就能用 verify-full。
+    ssl-mode: verify-full
     # Maximum number of connections
     # 最大連線數
     pool-size: 4
