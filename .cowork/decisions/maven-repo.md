@@ -13,5 +13,5 @@
 
 ## 驗證
 - 本機 deploy 到檔案倉庫：只產生 parent 與 api；另一個專案可以從那裡解析 API。
-- 2026-12-25 匿名查詢：`snapshots` 有 `1.0.0-SNAPSHOT`、`1.0.1-SNAPSHOT`；`releases` 還沒有這個 API。
+- 2026-12-25 匿名查詢：`snapshots` 有 `1.0.0-SNAPSHOT`、`1.0.1-SNAPSHOT`、`1.1.0-SNAPSHOT`；`releases` 還沒有這個 API。
 - **未驗證**：`release.yml` 上傳到 `releases`。
