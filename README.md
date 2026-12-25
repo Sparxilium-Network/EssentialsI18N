@@ -1,15 +1,14 @@
 # EssentialsI18N
 
-> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
+> 最後修改：2026-12-25 ｜ 基於 commit：`f46bb49`
 
 讓其他插件共用的多語系（I18N）服務，支援 Folia／Paper 26.2 與 Velocity 4.3。
 玩家可以選擇自己的語言；其他插件只要呼叫 API，就會拿到該玩家語言的文本。
 
 ## 下載
 到 [Releases](https://github.com/Sparxilium-Network/EssentialsI18N/releases) 下載 Paper／Velocity jar，`SHA256SUMS` 可用來核對檔案。
-- 正式版：`X.Y.Z`，例如 `1.0.0`。
+- 正式版：`X.Y.Z`。目前還沒有正式版，請先使用開發版。
 - 開發版（pre-release）：`X.Y.Z-dev.N`，每次推送到 `main` 自動發佈；`X.Y.Z` 是下一個正式版的版本，`N` 越大越新，例如 `1.0.1-dev.12` 比 `1.0.0` 新、比 `1.0.1` 舊。只保留最新 10 個。
-- 插件開發者：API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，用法見 [docs/I18N-API.md](docs/I18N-API.md)。
 
 ## 安裝
 | 平台 | jar | 放置位置 |
@@ -49,9 +48,8 @@ MySQL 連線**預設加密並驗證憑證**（`storage.mysql.ssl-mode: verify-fu
 - 後端的 console 與 RCON 不受限制，可直接使用 `/i18n`。Velocity 的 console 本來就擁有所有權限。
 
 ## 給插件開發者
-見 [docs/I18N-API.md](docs/I18N-API.md)。
-
-開發說明見 [docs/PROJECT-DEV.md](docs/PROJECT-DEV.md)。
+- 在自己的插件使用 API：[docs/I18N-API.md](docs/I18N-API.md)
+- 參與本專案的開發：[docs/PROJECT-DEV.md](docs/PROJECT-DEV.md)
 
 ## 授權
 本專案以 [GNU Affero General Public License v3.0 or later](LICENSE)（AGPL-3.0-or-later）授權。

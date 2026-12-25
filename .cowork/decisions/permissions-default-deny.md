@@ -1,16 +1,7 @@
-# 權限預設全部不給（2026-12-04）
+# 權限預設全部不給（2026-12-04，更新 2026-12-25）
 
-依開發指引「預設都沒權限，給了才能用」，原本的設定不符：
-
-| 項目 | 原本 | 現在 |
-|------|------|------|
-| `essentialsi18n.lang`（`/lang`） | `default: true` | `default: false` |
-| `essentialsi18n.admin`（`/i18n`） | `default: op` | `default: false` |
-| `essentialsi18n.*` | `default: op` | `default: false` |
-| `/vlang` | `Tristate != FALSE`（未設定也允許） | `hasPermission` |
-| I18NTest `i18ntest.use`（2026-12-08 改為每個指令一個：`i18ntest.json.*`、`i18ntest.enum.*`） | `default: true` | `default: false` |
-
-- OP 也不會自動擁有，必須用權限插件授權。要讓所有玩家可選語言，把 `essentialsi18n.lang` 給 default 群組。
-- 例外：Paper 的 console／RCON。Bukkit console 只算 OP，拿不到 `default: false` 的權限，會導致伺服器管理端無法 `/i18n`；因此 `allowed()` 對 `ConsoleCommandSender`、`RemoteConsoleCommandSender` 放行。指令方塊不放行。Velocity console 本來就擁有所有權限，不需處理。
-- 取代早期 `/vhello` 用 `Tristate != FALSE`「預設允許」的做法，以後不要再用。
-- 2026-12-24：完整的指令與權限表在 `docs/PERMISSIONS.md`（使用者要求），指令或權限有變動時要一起更新。
+- 依開發指引「預設都沒權限，給了才能用」，**OP 也不例外**。完整的指令與權限表在 `docs/PERMISSIONS.md`（使用者要求），有變動時一起更新。
+- Paper：`paper-plugin.yml` 一律 `default: false`。例外是 console 與 RCON：Bukkit 只把它們當 OP，拿不到 `default: false` 的權限，會連伺服器管理端都無法用 `/i18n`，所以 `allowed()` 直接放行。指令方塊不放行。
+- Velocity：一律 `hasPermission`。不要用 `getPermissionValue(...) != Tristate.FALSE`，那會讓沒設定的人也能用。Velocity console 本來就有全部權限。
+- `/help`：Bukkit 的說明不會檢查 Brigadier 的 `requires`，沒有權限的玩家也看得到指令 → 在 `ServerLoadEvent` 用 `HelpTopic.amendCanSee` 限制（2026-12-25）。
+- 範例插件也照同一規則，常數與 `allowed()` 在各插件的 `Permissions`。

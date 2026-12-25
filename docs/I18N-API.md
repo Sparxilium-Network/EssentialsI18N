@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
+> 最後修改：2026-12-25 ｜ 基於 commit：`f46bb49`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugins/` 的三個範例插件）。
 
@@ -8,7 +8,7 @@
 API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
 
 > 目前還沒有正式版。開發期間請改用 snapshots 倉庫 `https://m1-repo.sparxilium.com/snapshots`，
-> 版本寫 `1.1.0-SNAPSHOT`；第一個正式版發佈後再把下面範例的版本換成正式版號。
+> 版本寫 `1.1.0-SNAPSHOT`（每次推送到 `main` 更新）；第一個正式版發佈後再改用下面的寫法。
 
 **Maven**
 ```xml
@@ -38,7 +38,6 @@ dependencies {
     compileOnly("com.sparxilium:essentialsi18n-api:1.1.0")
 }
 ```
-- 開發中的版本在 `https://m1-repo.sparxilium.com/snapshots`，版本寫 `X.Y.Z-SNAPSHOT`（例如 `1.1.0-SNAPSHOT`），每次推送到 `main` 更新；正式插件請用正式版。
 - 倉庫附有 sources 與 javadoc jar，IDE 可直接查看說明。
 - 不要把 API 打包（shade）進自己的插件。
 
@@ -164,6 +163,7 @@ for (Player viewer : Bukkit.getOnlinePlayers()) {
   - 具名參數 `Arg.of(name, value)` 和順序無關，翻譯可以自由調換位置（例如中文「{victim} 被 {killer} 殺死了」）。
   - 位置參數只計算非 `Arg` 的參數，兩者可以混用。同一名稱傳兩次會拋出例外。
   - 文本裡的 `{name}` 沒有傳入對應參數時原樣顯示；位置參數漏傳則顯示 `<arg0>`。
+  - 參數不能放在標籤的屬性裡：`<click:run_command:'/msg {player}'>` 不會代入。需要時請在程式裡用 `Component.clickEvent(...)` 組出來。
 - 所有查詢只讀記憶體，可在任何執行緒呼叫，不會查詢資料庫。
 
 ## 4. 選用相依
@@ -179,12 +179,14 @@ EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取�
 | I18NTest-Enum | `testplugins/enum/` | key 全列在 `Msg` enum，位置參數 `{0}`、`{1}` | `lang/<語言>.yml`（可寫註解說明參數） |
 | I18NTest-Replace | `testplugins/replace/` | `raw()` 取原始文字，自己代入 `<player_1>` | `lang/<語言>.json` |
 
-| 功能 | JSON | enum | replace |
-|------|------|------|------|
-| 殺死玩家，每位玩家收到自己語言的死亡公告 | `/json-kill <玩家>` | `/enum-kill <玩家>` | `/replace-kill <玩家>` |
-| 治療自己或別人，雙方各自語言 | `/json-heal [玩家]` | `/enum-heal [玩家]` | `/replace-heal [玩家]` |
-| 顯示延遲，依高低選不同文本 | `/json-ping [玩家]` | `/enum-ping [玩家]` | `/replace-ping [玩家]` |
-| 箱子選單：標題、按鈕、說明依玩家語言 | `/json-menu` | `/enum-menu` | `/replace-menu` |
+四個功能各示範一種用法（指令與權限見 [PERMISSIONS.md](PERMISSIONS.md#範例插件)）：
+
+| 功能 | 示範 |
+|------|------|
+| kill | 廣播：每位玩家收到自己語言的死亡公告 |
+| heal | 同一件事通知兩個人，雙方各自的語言 |
+| ping | 依數值選用不同的文本 |
+| menu | 箱子選單的標題、按鈕、說明依玩家語言 |
 
 每個插件的結構相同，方便對照：
 - `XxxExamplePlugin`：主類別。`onEnable` 註冊**一個** namespace（`i18ntest-json`／`i18ntest-enum`／`i18ntest-replace`）與 `lang/`，
@@ -199,8 +201,8 @@ EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取�
 |------|------|------|------|
 | key | 呼叫處直接寫字串 | `Msg` 常數，打錯會編譯失敗，開服時檢查語言檔有沒有漏寫 | 呼叫處直接寫字串 |
 | 參數 | 具名 `{player}`，翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；意義寫在 `Msg` 常數的 javadoc | 佔位符 `<player_1>`，程式自己用 `Placeholder.unparsed` 代入 |
-| 廣播 | `msg.send(Bukkit.getServer(), key, …)` 一行，API 依每個接收者的語言轉換 | 同 JSON | 要逐一處理每個接收者（各自取文字、replace、送出） |
-| 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 | 習慣「取字串 → replace → 送出」、從舊插件改過來 |
+| 廣播 | `msg.send(Bukkit.getServer(), key, …)` 一行，API 依每個接收者的語言轉換 | 同 JSON | 要逐一處理每個接收者（各自取文字、代入、送出） |
+| 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 | 習慣「取字串 → 代入 → 送出」、從舊插件改過來 |
 
 以 ping 為例，三種寫法的差別只在 key 與參數怎麼寫：
 ```java
@@ -224,8 +226,5 @@ viewer.sendRichMessage(text,
 ```
 - 自己代入值時一律用 `Placeholder.unparsed`，**不要用 `String.replace`**，加上 `escapeTags` 也不行：聊天內容、物品名稱、暱稱等
   可自訂的文字能用半個標籤繞過跳脫，讓 `<click:run_command:...>` 生效。JSON／enum 寫法由 API 代入參數，已經處理好。
-- 參數不能放在標籤的屬性裡：`<click:run_command:'/msg {player}'>` 不會代入。需要時請在程式裡用 `Component.clickEvent(...)` 組出來。
 - 選單的標題、物品名稱與說明要的是 `Component`：JSON／enum 用 `component()`；replace 用 `MiniMessage.deserialize`。
-- 權限：`i18ntest.<json|enum|replace>.<kill|heal|ping|menu>`，或父權限 `i18ntest.json`、`i18ntest.enum`、`i18ntest.replace`；console 與 RCON 不需要權限；
-  全部預設不給（OP 也沒有）。完整的指令與權限表見 [PERMISSIONS.md](PERMISSIONS.md)。
-- 範例插件只用來參考，不隨正式版發佈。
+- 範例插件只用來參考 API 用法，不隨正式版發佈，也不建議裝在正式伺服器。
