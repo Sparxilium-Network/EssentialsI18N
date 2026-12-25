@@ -4,6 +4,7 @@ import com.sparxilium.essentialsi18n.api.EssentialsI18NProvider;
 import com.sparxilium.essentialsi18n.common.PluginConfig.StorageConfig;
 import com.sparxilium.essentialsi18n.common.storage.I18nStorage;
 import com.sparxilium.essentialsi18n.common.storage.SqlStorage;
+import com.sparxilium.essentialsi18n.common.storage.TlsUnavailableException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.UUID;
@@ -29,6 +30,8 @@ public final class Bootstrap {
      * @param clientLocale returns an online player's client language, or null when offline
      *                     / 回傳線上玩家的客戶端語言；不在線時回傳 null
      * @return the running service / 運作中的服務
+     * @throws TlsUnavailableException when the database cannot provide the requested encryption; the plugin must not start
+     *                                 / 資料庫無法提供要求的加密；插件不可啟動
      * @throws Exception when config.yml cannot be read or is invalid / config.yml 無法讀取或內容錯誤
      */
     public static I18nService start(Path dataDir, Logger logger, Function<UUID, Locale> clientLocale) throws Exception {
@@ -42,6 +45,11 @@ public final class Bootstrap {
                 case SQLITE -> SqlStorage.sqlite(dataDir.resolve("data.db"), sc.tablePrefix(), logger);
                 case MYSQL -> SqlStorage.mysql(sc.mysql(), sc.tablePrefix(), logger);
             };
+        } catch (TlsUnavailableException e) {
+            // Certain and permanent: do not start. An unreachable database below keeps the plugin running instead.
+            // 確定而且不會自己恢復：不啟動。下面的「連不上」則讓插件繼續運作。
+            logger.error("EssentialsI18N is disabled. {}", e.getMessage());
+            throw e;
         } catch (Exception e) {
             logger.error("Could not open {} storage; running in memory-only mode. "
                 + "Language choices and custom texts will NOT be saved.", sc.type(), e);

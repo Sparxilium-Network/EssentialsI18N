@@ -5,7 +5,7 @@
 | `decisions/project-setup.md` | 命名、平台、授權、Git、`.reference-only/`、ABMPT 測試環境 | setup, license, agpl, git, sha256, reference-only, instance, bot |
 | `decisions/velocity-support.md` | 多模組兩個 jar、`<proc>full</proc>`、指令 v 前綴 | velocity, module, proxy, command |
 | `decisions/i18n-design.md` | 核心設計：語言與文本來源、查找層、不自動同步、`PendingWrites` 寫入與重試 | i18n, cache, sync, write, retry, override, reload |
-| `decisions/storage-modes.md` | SQLite／MySQL、預設文本不入庫、MySQL 預設加密（`ssl-mode`）、逾時 | storage, sqlite, mysql, tls, ssl-mode, timeout, store-default-texts |
+| `decisions/storage-modes.md` | SQLite／MySQL、預設文本不入庫、MySQL 預設加密（`ssl-mode`）、不支援加密就停用、逾時 | storage, sqlite, mysql, tls, ssl-mode, timeout, store-default-texts |
 | `decisions/permissions-default-deny.md` | 權限預設不給（含 OP）、console／RCON 例外、`/help` 隱藏 | permission, default-deny, console, rcon, help |
 | `decisions/ci-release.md` | `X.Y.Z-dev.N` 的理由、workflow 安全、各版本紀錄、CI 驗證狀態 | ci, github-actions, release, version |
 | `decisions/maven-repo.md` | Reposilite 只發佈 parent 與 api、不放 `-dev.N`、帳密處理、目前倉庫內容 | maven, reposilite, deploy, snapshot, secret |

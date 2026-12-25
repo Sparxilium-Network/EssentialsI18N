@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-25 ｜ 基於 commit：`f46bb49`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a2c14b3`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -60,8 +60,9 @@ mvn package
 - `storage.type`：`sqlite`（預設，`<資料夾>/data.db`，WAL 模式、單一連線）或 `mysql`。兩者共用 `SqlStorage`，差異集中在 `Dialect`（建表與 upsert 語法）。
 - `storage.store-default-texts`（預設 `false`）：false 時不寫入、也不載入 `source = 'default'` 的列；資料庫只有 `custom` 與玩家語言。
 - 舊版的 `database:` 區段已不再讀取，偵測到時記錄警告並使用 SQLite。
-- 開啟失敗時以 memory-only 模式繼續運作並記錄錯誤。
+- 開啟失敗時以 memory-only 模式繼續運作並記錄錯誤，直到重啟。例外：確定資料庫無法提供要求的加密時不啟動（見下）。
 - **MySQL 加密**：`ssl-mode` 預設 `verify-full`（加密並驗證憑證），設定檔沒寫時也是；只接受 `verify-full`、`verify-ca`、`trust`、`disable`，其他值拒絕載入。不提供 driver 的 `allow`，因為它會退回明文。啟動日誌會寫出資料庫回報的加密狀態。
+- **無法加密就停用**：`TlsUnavailableException.matches` 判斷失敗原因。伺服器沒有 TLS、憑證無法驗證、TLS 交握被拒絕 → 記錄 ERROR 並停用（Paper `disablePlugin`；Velocity 從建構子拋出，不載入）。逾時、拒絕連線、交握中途斷線、密碼錯誤 → memory-only。其中兩種只能比對 driver 的訊息文字，升級 MariaDB Connector/J 時要重新確認。
 - **MySQL 逾時**：連線 4 秒、等待回應 10 秒、取得連線池連線 5 秒。資料庫卡死時，登入最多等約 10 秒，之後沿用記憶體中的語言。
 
 ## 資料表（prefix 預設 `essentialsi18n_`）

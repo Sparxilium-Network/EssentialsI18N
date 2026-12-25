@@ -61,8 +61,9 @@ public final class EssentialsI18NVelocity {
      * @param server  the proxy, injected by Velocity / proxy 本體，由 Velocity 注入
      * @param logger  this plugin's logger / 本插件的 logger
      * @param dataDir this plugin's data folder ({@code plugins/essentialsi18n/}) / 本插件的資料夾（{@code plugins/essentialsi18n/}）
-     * @throws Exception when the configuration is invalid; Velocity then does not load the plugin
-     *                   / 設定錯誤時拋出，Velocity 不會載入本插件
+     * @throws Exception when the configuration is invalid or the database cannot provide the requested encryption;
+     *                   Velocity logs it as an error and does not load the plugin
+     *                   / 設定錯誤，或資料庫無法提供要求的加密時拋出；Velocity 會記錄錯誤，並且不載入本插件
      */
     @Inject
     public EssentialsI18NVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataDir) throws Exception {

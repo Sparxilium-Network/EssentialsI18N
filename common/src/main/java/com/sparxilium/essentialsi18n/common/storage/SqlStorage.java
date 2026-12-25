@@ -159,6 +159,7 @@ public final class SqlStorage implements I18nStorage {
      * @param tablePrefix validated table prefix / 已驗證的資料表前綴
      * @param logger      logs where data is stored (never the password) / 記錄資料存放位置（不含密碼）
      * @return the storage / 儲存
+     * @throws TlsUnavailableException if the database cannot provide the requested encryption / 資料庫無法提供要求的加密
      * @throws SQLException if the connection or table creation fails / 連線或建表失敗
      */
     public static SqlStorage mysql(MysqlConfig config, String tablePrefix, Logger logger) throws SQLException {
@@ -183,9 +184,8 @@ public final class SqlStorage implements I18nStorage {
         try {
             storage = new SqlStorage(Dialect.MYSQL, hikari, tablePrefix);
         } catch (SQLException | RuntimeException e) {
-            if (!config.sslMode().equals("disable")) {
-                logger.error("Could not connect to MySQL with TLS. If the database does not support TLS or its certificate "
-                    + "cannot be verified, fix that on the database, or set storage.mysql.ssl-mode to disable (unencrypted).");
+            if (TlsUnavailableException.matches(e)) {
+                throw new TlsUnavailableException(config.sslMode(), e);
             }
             throw e;
         }

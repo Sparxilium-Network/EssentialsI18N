@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.sparxilium</groupId>
         <artifactId>i18ntest-parent</artifactId>
-        <version>1.1.0</version>
+        <version>1.2.0</version>
     </parent>
 
     <!-- 範例插件：Json 寫法（設定都繼承自 testplugins/pom.xml） -->

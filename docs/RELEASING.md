@@ -1,6 +1,6 @@
 # 版本與發佈
 
-> 最後修改：2026-12-25 ｜ 基於 commit：`f46bb49`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a2c14b3`
 
 版本號規則、CI 做了什麼，以及如何發佈正式版。開發說明見 [PROJECT-DEV.md](PROJECT-DEV.md)。
 
@@ -11,9 +11,9 @@
 
 | 版本 | 例子 | 位置 |
 |------|------|------|
-| 正式版 `X.Y.Z` | `1.1.0` | GitHub Release、Maven `releases` |
-| 開發版 `X.Y.Z-dev.N`（N = GitHub Actions run_number） | `1.1.0-dev.3` | GitHub pre-release |
-| 快照 `X.Y.Z-SNAPSHOT` | `1.1.0-SNAPSHOT` | Maven `snapshots` |
+| 正式版 `X.Y.Z` | `1.2.0` | GitHub Release、Maven `releases` |
+| 開發版 `X.Y.Z-dev.N`（N = GitHub Actions run_number） | `1.2.0-dev.3` | GitHub pre-release |
+| 快照 `X.Y.Z-SNAPSHOT` | `1.2.0-SNAPSHOT` | Maven `snapshots` |
 
 - 依 SemVer：`1.0.0` < `1.0.1-dev.9` < `1.0.1-dev.10` < `1.0.1`。Maven 不認得 `dev`，會把它排在正式版之後，所以 Maven 倉庫**不放 `-dev.N`**。
 

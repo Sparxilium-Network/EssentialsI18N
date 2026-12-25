@@ -10,6 +10,7 @@ import com.sparxilium.essentialsi18n.common.I18nService;
 import com.sparxilium.essentialsi18n.common.Permissions;
 import com.sparxilium.essentialsi18n.common.command.CommandLogic;
 import com.sparxilium.essentialsi18n.common.command.Sender;
+import com.sparxilium.essentialsi18n.common.storage.TlsUnavailableException;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
@@ -59,6 +60,11 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
                 Player p = Bukkit.getPlayer(uuid);
                 return p == null ? null : p.locale();
             });
+        } catch (TlsUnavailableException e) {
+            // Bootstrap has already logged what is wrong and how to fix it
+            // Bootstrap 已經記錄問題與解法
+            getServer().getPluginManager().disablePlugin(this);
+            return;
         } catch (Exception e) {
             // Invalid config etc.: disable instead of running half-initialised
             // 設定錯誤等：直接停用，不以半初始化的狀態運作

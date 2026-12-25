@@ -16,7 +16,7 @@ API 的便利層（`Messages`、`Audience`、`Arg`、語言檔）見 `api-usabil
 - 玩家登入時重讀該玩家的語言：proxy 與後端共用玩家語言，不重讀的話，在一邊改了另一邊要重開才生效。
 - API 是獨立的 `api` 模組、不 relocate；Provider 為 static holder，只允許註冊一次。
 - 設定檔用 SnakeYAML（兩平台都有提供）；預設檔放在 jar 的 `essentialsi18n/config.yml`，避免與其他 jar 的 `config.yml` 撞名。
-- 資料庫連不上 → memory-only，不中止插件。
+- 資料庫連不上 → memory-only，不中止插件；確定無法加密則停用（見 `storage-modes.md`）。
 
 ## 寫入（2026-12-25 改寫，`PendingWrites`）
 - 變更保留到資料庫確認為止；失敗會重試。同一對象只留最新的值，洗指令不會讓佇列變長。

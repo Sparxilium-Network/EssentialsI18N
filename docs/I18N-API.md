@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-25 ｜ 基於 commit：`f46bb49`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a2c14b3`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugins/` 的三個範例插件）。
 
@@ -8,7 +8,7 @@
 API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀取，不需要帳號。
 
 > 目前還沒有正式版。開發期間請改用 snapshots 倉庫 `https://m1-repo.sparxilium.com/snapshots`，
-> 版本寫 `1.1.0-SNAPSHOT`（每次推送到 `main` 更新）；第一個正式版發佈後再改用下面的寫法。
+> 版本寫 `1.2.0-SNAPSHOT`（每次推送到 `main` 更新）；第一個正式版發佈後再改用下面的寫法。
 
 **Maven**
 ```xml
@@ -21,7 +21,7 @@ API 發佈在 Maven 倉庫 `https://m1-repo.sparxilium.com/releases`，公開讀
 <dependency>
     <groupId>com.sparxilium</groupId>
     <artifactId>essentialsi18n-api</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -35,7 +35,7 @@ repositories {
     }
 }
 dependencies {
-    compileOnly("com.sparxilium:essentialsi18n-api:1.1.0")
+    compileOnly("com.sparxilium:essentialsi18n-api:1.2.0")
 }
 ```
 - 倉庫附有 sources 與 javadoc jar，IDE 可直接查看說明。
