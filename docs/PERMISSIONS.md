@@ -1,6 +1,6 @@
 # 權限與指令
 
-> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
 
 EssentialsI18N 的所有指令、權限與授權方式。安裝與設定見 [README.md](../README.md)。
 
@@ -9,7 +9,7 @@ EssentialsI18N 的所有指令、權限與授權方式。安裝與設定見 [REA
 - **所有權限預設都不給，OP 也不例外**，需要用 LuckPerms 等權限插件授權。
 - proxy（Velocity）與後端（Paper／Folia）**各自檢查權限**，權限名稱相同。proxy 用 `lpv` 指令授權，後端用 `lp`。兩邊的 LuckPerms 共用資料庫時，授權一次即可；沒有共用時，兩邊都要授權。
 - proxy 的 console、後端的 console 與 RCON 不受權限限制。指令方塊仍需要權限。
-- 沒有權限時，指令會直接隱藏，顯示為未知指令。
+- 沒有權限時，指令會直接隱藏，顯示為未知指令；後端的 `/help` 也不會列出。
 
 ## 指令
 
@@ -19,7 +19,7 @@ EssentialsI18N 的所有指令、權限與授權方式。安裝與設定見 [REA
 
 | 後端 | proxy | 權限 | 用途 |
 |---|---|---|---|
-| `/lang` | `/vlang` | `essentialsi18n.lang` | 查看自己目前的語言與可用語言 |
+| `/lang` | `/vlang` | `essentialsi18n.lang` | 查看自己目前的語言與可用語言。客戶端語言沒有文本時，會說明改用哪個語言 |
 | `/lang <語言>` | `/vlang <語言>` | `essentialsi18n.lang` | 選擇自己的語言，只接受目前有文本的語言。只限玩家 |
 | `/lang auto` | `/vlang auto` | `essentialsi18n.lang` | 清除選擇，改回使用客戶端語言。只限玩家 |
 

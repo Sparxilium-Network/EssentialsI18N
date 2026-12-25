@@ -11,4 +11,4 @@
 | `decisions/api-usability.md` | API 易用性結論：A `Messages`（綁定 namespace）＋`Audience`（群組拆分）＋jar 內 YAML／JSON 語言檔、E 具名參數 `Arg`；B enum／C fluent／D Proxy／F LuckPerms 型別化常數的比較與不進 API 的理由；其他開源插件做法 | api, messages, audience, yaml, json, arg, lang, usability, luckperms |
 | `decisions/testplugin-examples.md` | 範例插件：I18NTest-Json／Enum／Replace 三個獨立插件（testplugins/），各用一種寫法做 kill／heal／ping／menu，插件內共用 Actions 與文本工具；權限；中英雙語註釋與 javadoc 慣例；演變與可取回的 commit；實測 | testplugin, testplugins, i18ntest, example, json, enum, replace, raw, javadoc, bilingual, killfeed, menu |
 | `decisions/maven-repo.md` | API 發佈到 Reposilite（releases／snapshots）、只發佈 parent 與 api、不放 `-dev.N`、secret 與 token 權限、tag 觸發正式版；snapshot 已實際上傳 | maven, reposilite, deploy, snapshot, release, secret |
-| `verification/security-audit.md` | 權限預設拒絕與 SQL 注入稽核、bot 實測、寫入合併驗證 | security, sql-injection, permission |
+| `verification/security-audit.md` | 權限預設拒絕與 SQL 注入稽核、bot 實測、寫入合併驗證；2026-12-25 一般玩家攻擊測試與修正結果 | security, sql-injection, permission |

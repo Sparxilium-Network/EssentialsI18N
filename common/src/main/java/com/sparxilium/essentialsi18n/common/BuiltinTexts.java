@@ -28,6 +28,7 @@ public final class BuiltinTexts {
         // admin.reloaded：{0} = 文本筆數、{1} = 玩家數；admin.get*：{0} = namespace:key、{1} = 語言、{2} = 文本
         i18n.registerDefaults(NAMESPACE, "en_us", Map.ofEntries(
             Map.entry("lang.current", "<yellow>Your language: <white>{0}</white> ({1})"),
+            Map.entry("lang.current-fallback", "<yellow>Your language: <white>{0}</white> (no texts in this language, showing <white>{1}</white>)"),
             Map.entry("lang.source.chosen", "chosen"),
             Map.entry("lang.source.auto", "automatic"),
             Map.entry("lang.available", "<yellow>Available: <white>{0}</white>. Use <white>/{1} <language></white> or <white>/{1} auto</white>."),
@@ -46,6 +47,7 @@ public final class BuiltinTexts {
             Map.entry("admin.invalid", "<red>Invalid namespace, key or language.")));
         i18n.registerDefaults(NAMESPACE, "zh_tw", Map.ofEntries(
             Map.entry("lang.current", "<yellow>你的語言：<white>{0}</white>（{1}）"),
+            Map.entry("lang.current-fallback", "<yellow>你的語言：<white>{0}</white>（沒有此語言的文本，改用 <white>{1}</white>）"),
             Map.entry("lang.source.chosen", "自選"),
             Map.entry("lang.source.auto", "自動"),
             Map.entry("lang.available", "<yellow>可用語言：<white>{0}</white>。使用 <white>/{1} <語言></white> 選擇，或 <white>/{1} auto</white> 改回自動。"),

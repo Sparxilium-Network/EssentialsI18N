@@ -1,6 +1,6 @@
 # EssentialsI18N 開發說明
 
-> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
 
 ## 環境
 - JDK 25、Maven 3.x
@@ -37,7 +37,11 @@ mvn package
 - **查詢**只讀記憶體（`ConcurrentHashMap`），任何執行緒皆可呼叫。
   - 文本查找：指定語言 → 預設語言；每個語言依序看「管理員覆寫 → 本次執行註冊的預設 → 資料庫中的預設」。最後一層只在 `store-default-texts: true` 時才讀寫。
   - 玩家語言：自選 → 客戶端語言（平台以 `Function<UUID, Locale>` 提供）→ 預設語言。
-- **寫入**只在內容改變時發生，交給單一背景執行緒（`EssentialsI18N-DB`）依序執行，不阻塞遊戲執行緒；關機時最多等 10 秒寫完。
+- **寫入**交給單一背景執行緒（`EssentialsI18N-DB`）依序執行，不阻塞遊戲執行緒；關機時最多等 10 秒寫完，沒存到的筆數會記錄在日誌。
+  - 尚未存進資料庫的內容放在 `PendingWrites`，同一個對象只留最新的值。寫入失敗會保留並重試（間隔 5 到 60 秒）；資料庫正常卻連續 5 次拒絕同一筆時才放棄並記錄。
+  - 登入重讀與 `reload` 以尚未存的內容為準，不會被資料庫的舊資料蓋掉。
+  - 玩家語言即使和記憶體相同也要寫入，因為資料庫那一列可能已被其他伺服器改掉。
+- **逾時**（MySQL）：連線 4 秒、等待回應 10 秒、取得連線池連線 5 秒。資料庫卡死時，登入最多等約 10 秒，之後沿用記憶體中的語言。
 - **同步**：不自動同步其他伺服器的快取，需 `/i18n reload`。例外：玩家登入時（Paper `AsyncPlayerPreLoginEvent`、Velocity `LoginEvent`）重新讀取該玩家的語言。
 - **參數格式化**（`TextFormatter`）：`{n}` 轉成 `<argN>` 標籤；具名參數 `{name}`（API 的 `Arg`）只在有傳入時轉成 `<ph_name>`。兩者都以 MiniMessage placeholder 代入（字串用 `unparsed`），避免標籤注入。不可改成字串拼接。
 - 儲存開啟失敗時以 memory-only 模式繼續運作並記錄錯誤。
@@ -78,7 +82,7 @@ mvn package
 - Paper 的 console／RCON 只算 OP，拿不到 `default: false` 的權限，因此 `.requires` 統一走 `allowed(src, perm)`：console 與 RCON 放行，其他（玩家、指令方塊）看 `hasPermission`。
 - Velocity：一律 `hasPermission(...)`（UNDEFINED 視為沒有）；不要再用 `getPermissionValue(...) != Tristate.FALSE`。
 - 資料庫：所有值一律用 `PreparedStatement` 的 `?` 綁定；SQL 字串只能拼接來自設定檔、且經過 regex 驗證的識別字（表名 prefix、JDBC URL 的 host／database）。玩家輸入的語言代碼須通過 `Locales` 格式檢查，`/lang` 另外只接受 `availableLocales()` 內的語言。
-- 玩家語言寫入會合併：同一玩家在寫入執行前的多次變更只寫最後一次（`pendingLocaleWrites`），避免洗指令灌爆寫入佇列。
+- 玩家語言寫入會合併：同一玩家在寫入執行前的多次變更只寫最後一次（`PendingWrites`），避免洗指令灌爆寫入佇列。
 - proxy 與後端的指令不可同名，否則 proxy 會攔截，後端收不到（因此 Velocity 指令加 `v` 前綴）。
 - 本插件自己的訊息也透過 I18N（namespace `essentialsi18n`，見 `BuiltinTexts`）；新增訊息時 `en_us` 與 `zh_tw` 都要加。
 - Folia 不可使用 `BukkitScheduler`。資料庫 I/O 一律走 `I18nService` 的背景執行緒，或可阻塞的登入事件。

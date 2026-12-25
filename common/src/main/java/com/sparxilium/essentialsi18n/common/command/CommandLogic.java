@@ -64,7 +64,13 @@ public final class CommandLogic {
         String loc = locale;
         boolean isChosen = id != null && i18n.chosenLocale(id).isPresent();
         String source = i18n.text(loc, BuiltinTexts.NAMESPACE, isChosen ? "lang.source.chosen" : "lang.source.auto");
-        send(sender, "lang.current", locale, source);
+        if (i18n.availableLocales().contains(locale)) {
+            send(sender, "lang.current", locale, source);
+        } else {
+            // e.g. a zh_hk client: no texts in that language, so the default language is shown
+            // 例如客戶端是 zh_hk：沒有該語言的文本，實際顯示預設語言
+            send(sender, "lang.current-fallback", locale, i18n.defaultLocale());
+        }
         send(sender, "lang.available", String.join(", ", i18n.availableLocales()), label);
     }
 

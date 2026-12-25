@@ -13,6 +13,7 @@ import com.sparxilium.essentialsi18n.common.command.Sender;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -23,6 +24,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.server.ServerLoadEvent;
+import org.bukkit.help.HelpTopic;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -83,6 +86,36 @@ public final class EssentialsI18NPaper extends JavaPlugin implements Listener {
         Bootstrap.stop(i18n);
         i18n = null;
         getSLF4JLogger().info("EssentialsI18N disabled");
+    }
+
+    /**
+     * Hides our commands from /help for players without the permission: help does not look at {@code requires(...)}.
+     * The topics only exist once the server has finished loading.
+     * <br>讓沒有權限的玩家在 /help 看不到本插件的指令：help 不會檢查 {@code requires(...)}。
+     * 這些說明項目在伺服器載入完成後才存在。
+     *
+     * @param event fired after startup and after /reload / 啟動完成與 /reload 後觸發
+     */
+    @EventHandler
+    public void onServerLoad(ServerLoadEvent event) {
+        restrictHelp("lang", Permissions.LANG);
+        restrictHelp("i18n", Permissions.ADMIN);
+    }
+
+    /**
+     * Requires a permission to see a command in /help, in both its plain and its {@code essentialsi18n:} form.
+     * <br>在 /help 看到某個指令需要權限，包含一般名稱與 {@code essentialsi18n:} 開頭的名稱。
+     *
+     * @param command    the command name / 指令名稱
+     * @param permission the permission node / 權限節點
+     */
+    private void restrictHelp(String command, String permission) {
+        for (String name : List.of("/" + command, "/essentialsi18n:" + command)) {
+            HelpTopic topic = getServer().getHelpMap().getHelpTopic(name);
+            if (topic != null) {
+                topic.amendCanSee(permission);
+            }
+        }
     }
 
     /**

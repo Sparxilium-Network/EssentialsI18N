@@ -167,7 +167,14 @@ public final class SqlStorage implements I18nStorage {
         hikari.setJdbcUrl("jdbc:mariadb://" + config.host() + ":" + config.port() + "/" + config.database()
             // use-ssl: verify-full checks the certificate and host name
             // use-ssl：verify-full 會檢查憑證與主機名稱
-            + "?sslMode=" + (config.useSsl() ? "verify-full" : "disable"));
+            + "?sslMode=" + (config.useSsl() ? "verify-full" : "disable")
+            // Without these a frozen database would block a login or the only write thread forever
+            // 沒有這兩個逾時，資料庫卡死時會永遠卡住登入或唯一的寫入執行緒
+            + "&connectTimeout=4000&socketTimeout=10000");
+        // A login waits at most this long for a free connection, then keeps the cached language
+        // 登入最多等這麼久取得連線，之後沿用快取的語言
+        hikari.setConnectionTimeout(5_000);
+        hikari.setValidationTimeout(3_000);
         hikari.setUsername(config.username());
         hikari.setPassword(config.password());
         hikari.setMaximumPoolSize(config.poolSize());
@@ -196,6 +203,7 @@ public final class SqlStorage implements I18nStorage {
         hikari.setDriverClassName("org.sqlite.JDBC");
         hikari.setJdbcUrl("jdbc:sqlite:" + file.toAbsolutePath());
         hikari.setMaximumPoolSize(1);
+        hikari.setConnectionTimeout(10_000);
         // Wait up to 5 s instead of failing immediately when the file is locked
         // 檔案被鎖住時最多等 5 秒，而不是立即失敗
         hikari.setConnectionInitSql("PRAGMA busy_timeout = 5000");
@@ -220,7 +228,6 @@ public final class SqlStorage implements I18nStorage {
         this.texts = tablePrefix + "texts";
         this.players = tablePrefix + "players";
         hikari.setPoolName("EssentialsI18N-Hikari");
-        hikari.setConnectionTimeout(10_000);
         this.dataSource = new HikariDataSource(hikari);
         try {
             createTables();

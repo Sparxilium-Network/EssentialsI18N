@@ -9,6 +9,7 @@ import com.sparxilium.essentialsi18n.common.storage.I18nStorage.TextRow;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -65,10 +66,29 @@ public final class I18nService implements I18n {
     private volatile Map<String, Map<String, String>> custom = new ConcurrentHashMap<>();
     // Player UUID → language chosen with /lang
     // 玩家 UUID → 用 /lang 自選的語言
-    private final Map<UUID, String> chosen = new ConcurrentHashMap<>();
-    // Player languages not yet written to the database; Optional.empty() means delete the row
-    // 尚未寫入資料庫的玩家語言；Optional.empty() 表示要刪除該列
-    private final Map<UUID, Optional<String>> pendingLocaleWrites = new ConcurrentHashMap<>();
+    private volatile Map<UUID, String> chosen = new ConcurrentHashMap<>();
+    // Changes not yet saved: UUID (player language) or TextKey (override) → value
+    // 尚未存進資料庫的變更：UUID（玩家語言）或 TextKey（覆寫）→ 值
+    private final PendingWrites pending;
+    // Makes "change memory + queue the write" one step, so logins and reloads never see one without the other
+    // 讓「改記憶體＋排入寫入」成為一個步驟，登入與 reload 不會只看到其中一半
+    private final Object lock = new Object();
+    // Counts language changes, to notice one that happens while a login reads the database
+    // 語言變更次數，用來發現登入讀取資料庫期間發生的變更
+    private long languageChanges;
+    // Result of availableLocales(); null = compute again
+    // availableLocales() 的結果；null = 需要重新計算
+    private volatile Set<String> localesCache;
+
+    /**
+     * Identifies an administrator override in {@link PendingWrites}.
+     * <br>在 {@link PendingWrites} 中識別一筆管理員覆寫。
+     *
+     * @param id     namespace:key / namespace:key
+     * @param locale the locale / 語言代碼
+     */
+    private record TextKey(String id, String locale) {
+    }
 
     /**
      * Creates the service; call {@link #load()} before use.
@@ -96,6 +116,7 @@ public final class I18nService implements I18n {
             t.setDaemon(true);
             return t;
         });
+        this.pending = new PendingWrites(logger, db);
     }
 
     /**
@@ -179,17 +200,39 @@ public final class I18nService implements I18n {
             target.computeIfAbsent(id(row.namespace(), row.key()), k -> new ConcurrentHashMap<>())
                 .put(locale, row.content());
         }
-        // Swap whole maps so readers never see a half-loaded state
-        // 整個 Map 一次換掉，讀取端不會看到載入一半的狀態
-        storedDefaults = newDefaults;
-        custom = newCustom;
-        chosen.clear();
+        Map<UUID, String> newChosen = new ConcurrentHashMap<>();
         snapshot.playerLocales().forEach((uuid, locale) -> {
             String n = Locales.normalize(locale);
             if (n != null) {
-                chosen.put(uuid, n);
+                newChosen.put(uuid, n);
             }
         });
+        synchronized (lock) {
+            // Changes made while loading, or not saved yet, are newer than the snapshot
+            // 載入期間的變更、或還沒存的變更，都比快照新
+            pending.snapshot().forEach((key, value) -> {
+                if (key instanceof UUID uuid) {
+                    if (value.isPresent()) {
+                        newChosen.put(uuid, value.get());
+                    } else {
+                        newChosen.remove(uuid);
+                    }
+                } else if (key instanceof TextKey text) {
+                    Map<String, String> byLocale = newCustom.computeIfAbsent(text.id(), k -> new ConcurrentHashMap<>());
+                    if (value.isPresent()) {
+                        byLocale.put(text.locale(), value.get());
+                    } else {
+                        byLocale.remove(text.locale());
+                    }
+                }
+            });
+            // Swap whole maps so readers never see a half-loaded state
+            // 整個 Map 一次換掉，讀取端不會看到載入一半的狀態
+            storedDefaults = newDefaults;
+            custom = newCustom;
+            chosen = newChosen;
+            localesCache = null;
+        }
     }
 
     /**
@@ -234,12 +277,20 @@ public final class I18nService implements I18n {
      */
     @Override
     public Set<String> availableLocales() {
-        Set<String> out = new TreeSet<>();
-        out.add(defaultLocale);
-        for (Map<String, Map<String, String>> map : java.util.List.of(registered, storedDefaults, custom)) {
-            map.values().forEach(byLocale -> out.addAll(byLocale.keySet()));
+        Set<String> cached = localesCache;
+        if (cached == null) {
+            synchronized (lock) {
+                cached = new TreeSet<>();
+                cached.add(defaultLocale);
+                for (Map<String, Map<String, String>> map : List.of(registered, storedDefaults, custom)) {
+                    for (Map<String, String> byLocale : map.values()) {
+                        cached.addAll(byLocale.keySet());
+                    }
+                }
+                localesCache = cached;
+            }
         }
-        return out;
+        return new TreeSet<>(cached);
     }
 
     /**
@@ -255,19 +306,30 @@ public final class I18nService implements I18n {
             Locales.requireKey(e.getKey());
             Objects.requireNonNull(e.getValue(), "text");
         }
-        for (Map.Entry<String, String> e : texts.entrySet()) {
-            String id = id(namespace, e.getKey());
-            registered.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
-            // Only texts that differ from the database are written
-            // 只寫入和資料庫不同的文本
-            if (storeDefaults && !Objects.equals(lookupIn(storedDefaults, id, loc), e.getValue())) {
-                changed.put(e.getKey(), e.getValue());
-                storedDefaults.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
+        synchronized (lock) {
+            for (Map.Entry<String, String> e : texts.entrySet()) {
+                String id = id(namespace, e.getKey());
+                registered.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
+                // Only texts that differ from the database are written
+                // 只寫入和資料庫不同的文本
+                if (storeDefaults && !Objects.equals(lookupIn(storedDefaults, id, loc), e.getValue())) {
+                    changed.put(e.getKey(), e.getValue());
+                    storedDefaults.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, e.getValue());
+                }
             }
+            localesCache = null;
         }
         if (!changed.isEmpty() && storage != null) {
-            write(() -> storage.upsertDefaults(namespace, loc, changed),
-                "save " + changed.size() + " default texts for " + namespace + " [" + loc + "]");
+            // On a retry write what is registered by then, so an old batch cannot undo a newer registration
+            // 重試時寫入當下註冊的內容，舊的批次不會蓋掉較新的註冊
+            pending.put(new Object(), Optional.empty(),
+                "save " + changed.size() + " default texts for " + namespace + " [" + loc + "]", () -> {
+                    changed.replaceAll((key, text) -> {
+                        String now = lookupIn(registered, id(namespace, key), loc);
+                        return now == null ? text : now;
+                    });
+                    storage.upsertDefaults(namespace, loc, changed);
+                });
         }
     }
 
@@ -313,28 +375,27 @@ public final class I18nService implements I18n {
     }
 
     /**
-     * Nothing is written when the language is unchanged. Unwritten changes for the same player are merged: at most one
-     * queued write per player, which writes the latest value, so spamming /lang cannot grow the queue without limit.
-     * <br>語言沒變時不寫入。同一位玩家尚未寫入的變更會合併：佇列中每位玩家最多一筆，寫入時取最新值，
-     * 避免玩家狂刷 /lang 讓寫入佇列無限增長。
+     * Always queues a write, even when memory already has this language: another server may have changed the row since.
+     * Unsaved changes of the same player are merged (see {@link PendingWrites}), so spamming /lang cannot grow the queue.
+     * <br>一律排入寫入，即使記憶體中已是這個語言：資料庫那列可能已被其他伺服器改掉。
+     * 同一位玩家尚未儲存的變更會合併（見 {@link PendingWrites}），狂刷 /lang 不會讓佇列變長。
      */
     @Override
     public CompletableFuture<Void> setChosenLocale(UUID playerId, String locale) {
         String loc = locale == null ? null : Locales.requireLocale(locale);
-        String previous = loc == null ? chosen.remove(playerId) : chosen.put(playerId, loc);
-        if (storage == null || Objects.equals(previous, loc)) {
-            return CompletableFuture.completedFuture(null);
-        }
-        if (pendingLocaleWrites.put(playerId, Optional.ofNullable(loc)) != null) {
-            // A write is already queued and will write the latest value
-            return CompletableFuture.completedFuture(null); // 已有排隊中的寫入，會寫入最新值
-        }
-        return write(() -> {
-            Optional<String> latest = pendingLocaleWrites.remove(playerId);
-            if (latest != null) {
-                storage.setPlayerLocale(playerId, latest.orElse(null));
+        synchronized (lock) {
+            languageChanges++;
+            if (loc == null) {
+                chosen.remove(playerId);
+            } else {
+                chosen.put(playerId, loc);
             }
-        }, "save language of " + playerId);
+            if (storage == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return pending.put(playerId, Optional.ofNullable(loc), "save language of " + playerId,
+                () -> storage.setPlayerLocale(playerId, loc));
+        }
     }
 
     /**
@@ -402,12 +463,16 @@ public final class I18nService implements I18n {
         Locales.requireNamespace(namespace);
         Locales.requireKey(key);
         String loc = Locales.requireLocale(locale);
-        custom.computeIfAbsent(id(namespace, key), k -> new ConcurrentHashMap<>()).put(loc, content);
-        return write(() -> {
-            if (storage != null) {
-                storage.setCustom(namespace, key, loc, content);
+        String id = id(namespace, key);
+        synchronized (lock) {
+            custom.computeIfAbsent(id, k -> new ConcurrentHashMap<>()).put(loc, content);
+            localesCache = null;
+            if (storage == null) {
+                return CompletableFuture.completedFuture(null);
             }
-        }, "save custom text " + id(namespace, key) + " [" + loc + "]");
+            return pending.put(new TextKey(id, loc), Optional.of(content), "save custom text " + id + " [" + loc + "]",
+                () -> storage.setCustom(namespace, key, loc, content));
+        }
     }
 
     /**
@@ -425,20 +490,24 @@ public final class I18nService implements I18n {
         Locales.requireNamespace(namespace);
         Locales.requireKey(key);
         String loc = Locales.requireLocale(locale);
-        Map<String, String> byLocale = custom.get(id(namespace, key));
-        boolean existed = byLocale != null && byLocale.remove(loc) != null;
-        write(() -> {
+        String id = id(namespace, key);
+        synchronized (lock) {
+            Map<String, String> byLocale = custom.get(id);
+            boolean existed = byLocale != null && byLocale.remove(loc) != null;
+            localesCache = null;
             if (storage != null) {
-                storage.deleteCustom(namespace, key, loc);
+                pending.put(new TextKey(id, loc), Optional.empty(), "delete custom text " + id + " [" + loc + "]",
+                    () -> storage.deleteCustom(namespace, key, loc));
             }
-        }, "delete custom text " + id(namespace, key) + " [" + loc + "]");
-        return existed;
+            return existed;
+        }
     }
 
     /**
      * Called on player login (blocking): re-reads the player's language so changes from other servers take effect.
-     * Errors are logged and the cached value is kept.
-     * <br>玩家登入時呼叫（阻塞）：重新讀取該玩家的語言，讓其他伺服器做的變更生效。錯誤只記錄，保留快取的值。
+     * A change not saved yet is newer than the database and wins. Errors are logged and the cached value is kept.
+     * <br>玩家登入時呼叫（阻塞）：重新讀取該玩家的語言，讓其他伺服器做的變更生效。
+     * 還沒存的變更比資料庫新，以它為準。錯誤只記錄，保留快取的值。
      *
      * @param playerId the player's UUID / 玩家 UUID
      */
@@ -447,11 +516,31 @@ public final class I18nService implements I18n {
             return;
         }
         try {
-            String loc = Locales.normalize(storage.loadPlayerLocale(playerId));
-            if (loc == null) {
-                chosen.remove(playerId);
-            } else {
-                chosen.put(playerId, loc);
+            // Read again when a language changed meanwhile; three times is plenty, changes are rare
+            // 讀取期間有語言變更就重讀；變更很少，三次就夠
+            for (int attempt = 1; ; attempt++) {
+                long before;
+                synchronized (lock) {
+                    if (pending.get(playerId) != null) {
+                        return;
+                    }
+                    before = languageChanges;
+                }
+                String loc = Locales.normalize(storage.loadPlayerLocale(playerId));
+                synchronized (lock) {
+                    if (languageChanges != before && attempt < 3) {
+                        continue;
+                    }
+                    if (pending.get(playerId) != null) {
+                        return;
+                    }
+                    if (loc == null) {
+                        chosen.remove(playerId);
+                    } else {
+                        chosen.put(playerId, loc);
+                    }
+                    return;
+                }
             }
         } catch (Exception e) {
             logger.warn("Failed to load language of {}: {}", playerId, e.toString());
@@ -463,11 +552,15 @@ public final class I18nService implements I18n {
      * <br>最多等 10 秒寫完尚未完成的寫入，然後關閉儲存。
      */
     public void close() {
+        pending.close();
         db.shutdown();
         try {
             if (!db.awaitTermination(10, TimeUnit.SECONDS)) {
-                logger.warn("Timed out waiting for pending database writes");
                 db.shutdownNow();
+            }
+            int lost = pending.snapshot().size();
+            if (lost > 0) {
+                logger.error("{} database changes could not be saved before shutdown and are lost", lost);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -478,42 +571,6 @@ public final class I18nService implements I18n {
     }
 
     // ---- Internal / 內部 ----
-
-    /**
-     * A database operation that may throw.
-     * <br>可能拋出例外的資料庫操作。
-     */
-    private interface Io {
-        /**
-         * Runs the operation.
-         * <br>執行操作。
-         *
-         * @throws Exception on database errors / 資料庫錯誤
-         */
-        void run() throws Exception;
-    }
-
-    /**
-     * Queues a database write on the DB thread; failures are logged.
-     * <br>把資料庫寫入排進 DB 執行緒；失敗時記錄錯誤。
-     *
-     * @param io   the operation / 操作
-     * @param what description for the error log / 錯誤日誌中的描述
-     * @return completes when written, or exceptionally on failure / 寫入完成時完成；失敗時以例外完成
-     */
-    private CompletableFuture<Void> write(Io io, String what) {
-        if (storage == null) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return CompletableFuture.runAsync(() -> {
-            try {
-                io.run();
-            } catch (Exception e) {
-                logger.error("Failed to {}", what, e);
-                throw new IllegalStateException(e.getMessage(), e);
-            }
-        }, db);
-    }
 
     /**
      * Looks up one locale: override → registered default → stored default.

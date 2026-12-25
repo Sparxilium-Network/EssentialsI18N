@@ -99,8 +99,9 @@ public interface I18n {
     Messages namespace(String namespace);
 
     /**
-     * The language a player actually uses: chosen by the player → client language → server default.
-     * <br>玩家實際使用的語言：玩家自選 → 客戶端語言 → 伺服器預設。
+     * The player's language: chosen by the player → client language → server default. There may be no texts in the
+     * client language; lookups then fall back to the default locale.
+     * <br>玩家的語言：玩家自選 → 客戶端語言 → 伺服器預設。客戶端語言不一定有文本，這時查詢會回退到預設語言。
      *
      * @param playerId the player's UUID; the player may be offline / 玩家 UUID；玩家可以不在線
      * @return the locale code / 語言代碼
@@ -131,16 +132,16 @@ public interface I18n {
 
     /**
      * Sets the player's chosen language; {@code null} clears it so the client language is used. Takes effect
-     * immediately and the database is updated in the background; nothing is written when the language is unchanged,
-     * and several changes in a short time are merged into one write.
+     * immediately and the database is updated in the background; several changes in a short time are merged into one
+     * write, and a failed write is retried.
      * <br>設定玩家自選語言；{@code null} 表示清除，改用客戶端語言。立即生效，資料庫在背景更新；
-     * 語言沒變時不寫入，短時間內多次變更會合併成一次寫入。
+     * 短時間內多次變更會合併成一次寫入，寫入失敗會重試。
      *
      * @param playerId the player's UUID / 玩家 UUID
      * @param locale   the locale, or {@code null} to clear / 語言代碼；{@code null} 表示清除
-     * @return completes when the database write finishes; completes immediately when nothing needs writing or an
-     *         earlier queued write will save the latest value
-     *         / 資料庫寫入完成時完成；不需要寫入，或已有排隊中的寫入會存最新值時立即完成
+     * @return completes when this or a newer choice is saved (immediately without a database); completes exceptionally
+     *         when an attempt fails, although it is still retried
+     *         / 這次或更新的選擇存進資料庫後完成（沒有資料庫時立即完成）；嘗試失敗時以例外完成，但仍會重試
      */
     CompletableFuture<Void> setChosenLocale(UUID playerId, String locale);
 

@@ -12,10 +12,11 @@
 - 查找層：custom → 本次 registered → DB 中的 default。最後一層只在 `store-default-texts: true` 時存在（見 `storage-modes.md`）；開啟時沒裝該插件的伺服器（例如 proxy）也查得到其文本。
 - 註冊預設時與 DB 已存內容比對，相同不寫入（每次開機不會重寫）。
 - 玩家語言寫入會合併：同一玩家在背景寫入前多次變更，只寫最後一次。
+- 2026-12-25：寫入改由 `PendingWrites` 保留到資料庫確認為止，失敗會重試，登入與 reload 以未存的值為準；玩家語言與記憶體相同時也寫入（proxy 與後端各有快取，不能用自己的快取判斷資料庫內容）。
 - 參數用 MiniMessage `Placeholder.unparsed`／`component` 代入，不拼字串，防止玩家輸入被解析成標籤（如 click/run_command）。
 - API 獨立 `api` 模組、不 relocate；Provider 為 static holder，只允許註冊一次。
 - Velocity 在建構子完成初始化與 API 註冊（相依插件的 ProxyInitializeEvent 順序不保證時仍可取得）。
-- 資料庫：MariaDB Connector/J 3.5.11 + HikariCP 7.1.0（relocate）；後來加入 SQLite 並設為預設（見 `storage-modes.md`）。連不上 → memory-only，不中止插件。
+- 資料庫：MariaDB Connector/J 3.5.11+ HikariCP 7.1.0（relocate）；後來加入 SQLite 並設為預設（見 `storage-modes.md`）。連不上 → memory-only，不中止插件。
 - 設定檔用 SnakeYAML 讀（兩平台都有提供），兩平台同一格式；預設檔放在 jar 的 `essentialsi18n/config.yml`，避免與其他 jar 的 `config.yml` 撞名。
 
 ## 踩到的問題

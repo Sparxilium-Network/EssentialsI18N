@@ -9,9 +9,9 @@ import java.util.regex.Pattern;
  * <br>語言代碼、namespace、key 的正規化與驗證。這些規則也讓寫入資料庫的值保持安全、長度有限的格式。
  */
 public final class Locales {
-    // e.g. en, en_us, zh_tw, es_419
-    // 例如 en、en_us、zh_tw、es_419
-    private static final Pattern LOCALE = Pattern.compile("[a-z]{2,3}(_[a-z0-9]{2,8})?");
+    // e.g. en, en_us, zh_tw, es_419, zlm_arab, enws
+    // 例如 en、en_us、zh_tw、es_419、zlm_arab、enws
+    private static final Pattern LOCALE = Pattern.compile("[a-z]{2,4}(_[a-z0-9]{2,8})?");
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]{1,64}");
     // 191 = the longest utf8mb4 VARCHAR that still fits in a MySQL index
     // 191 = 仍能放進 MySQL 索引的最長 utf8mb4 VARCHAR
@@ -43,7 +43,13 @@ public final class Locales {
      * @return the normalised code, or null / 正規化後的代碼，或 null
      */
     public static String normalize(Locale locale) {
-        return locale == null ? null : normalize(locale.toString());
+        if (locale == null) {
+            return null;
+        }
+        // Not toString(): with a script it gives "zlm__#Arab". Velocity parses the client's zlm_arab that way
+        // 不用 toString()：有文字系統時會變成「zlm__#Arab」，Velocity 會把客戶端的 zlm_arab 解析成這樣
+        String region = locale.getCountry().isEmpty() ? locale.getScript() : locale.getCountry();
+        return normalize(region.isEmpty() ? locale.getLanguage() : locale.getLanguage() + '_' + region);
     }
 
     /**
