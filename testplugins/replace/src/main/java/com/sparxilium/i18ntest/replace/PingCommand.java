@@ -37,8 +37,8 @@ final class PingCommand {
             .executes(ctx -> {
                 CommandSender sender = ctx.getSource().getSender();
                 if (!(sender instanceof Player self)) {
-                    sender.sendRichMessage(texts.get(sender, "common.name-a-player")
-                        .replace("<usage>", Texts.safe("/replace-ping <player>")));
+                    sender.sendRichMessage(texts.get(sender, "common.name-a-player"),
+                        Texts.value("usage", "/replace-ping <player>"));
                     return 0;
                 }
                 show(sender, self);
@@ -63,9 +63,9 @@ final class PingCommand {
     private void show(CommandSender viewer, Player target) {
         int ping = target.getPing();
         // "ping.good": "<white><player_1></white><gray>: <green><ping> ms</green> (good)"
-        String text = texts.get(viewer, Actions.pingKey(ping))
-            .replace("<player_1>", Texts.safe(target.getName()))
-            .replace("<ping>", Texts.safe(ping));
-        viewer.sendRichMessage(text);
+        String text = texts.get(viewer, Actions.pingKey(ping));
+        viewer.sendRichMessage(text,
+            Texts.value("player_1", target.getName()),
+            Texts.value("ping", ping));
     }
 }

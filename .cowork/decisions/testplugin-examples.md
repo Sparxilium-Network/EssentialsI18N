@@ -20,8 +20,8 @@ API 本身的設計見 `api-usability.md`。
   - 治療指令與選單治療按鈕：同一個 `Actions.heal`、同一則 `heal.self`。延遲指令與選單延遲按鈕：同一個 `Actions.pingKey`（enum 為 `pingText` 回傳 `Msg`）與 `ping.*` 文本。
   - `common.players-only`（選單）、`common.name-a-player`（heal、ping 的 console 提示，參數為用法）。
   - 文本工具：JSON 把同一個 `Messages` 傳給每個指令；enum 的 `Msg` 是獨立檔案、所有 key 的 enum（`init` 啟動時檢查）；
-    replace 的 `Texts`（`get` = `raw(localeOf(viewer), key).orElse(key)`、`safe` = `escapeTags`、`parse` = `deserialize`），
-    `replace` 呼叫本身留在指令裡。
+    replace 的 `Texts`（`get` = `raw(localeOf(viewer), key).orElse(key)`、`value` = `Placeholder.unparsed`、`parse` = `deserialize`），
+    要代入哪些佔位符留在指令裡。2026-12-25 起不再用 `String.replace`＋`escapeTags`：值可用半個標籤或下一個佔位符繞過跳脫。
 - 死亡公告：JSON／enum 一行 `send(Bukkit.getServer(), …)`（Server 是所有玩家＋console 的 Audience，API 各自轉語言）；
   replace 要 `forEachAudience` 逐一取文字、replace、送出——這正是 replace 寫法的代價，留著對照。
 - 指令名稱保留前綴（`/json-kill`…），三個插件可同時裝。權限各插件 4 個＋父權限，全部 `default: false`；常數在各插件的 `Permissions`，`.requires` 走 `Permissions.allowed`：console 與 RCON 放行，玩家與指令方塊看權限（開發指引 A.5／D.3）。
@@ -34,9 +34,9 @@ API 本身的設計見 `api-usability.md`。
 | | JSON | enum | replace |
 |------|------|------|------|
 | key | 呼叫處直接寫字串 | `Msg` 常數，打錯編譯失敗；`Msg.init` 檢查每個 key 在預設語言都有文本 | 呼叫處直接寫字串 |
-| 參數 | 具名 `{player}`＋`Arg.of`；翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；常數 javadoc 寫明意義 | `<player_1>`＋`String.replace`；值要自己 `Texts.safe` |
+| 參數 | 具名 `{player}`＋`Arg.of`；翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；常數 javadoc 寫明意義 | `<player_1>`＋`Texts.value`（`Placeholder.unparsed`） |
 | 優點 | 短、直觀，參數名稱就是文件 | IDE 補全、找使用處，漏寫語言檔開服就失敗 | 最直覺：取字串 → replace → 送出 |
-| 缺點 | key 打錯只在執行時顯示 `ns:key` | key 要在 enum 與 YAML 兩邊維護；參數個數與型別都不檢查 | 忘了跳脫就有標籤注入風險；漏 replace 會原樣顯示 `<player_1>`；廣播要自己逐一處理 |
+| 缺點 | key 打錯只在執行時顯示 `ns:key` | key 要在 enum 與 YAML 兩邊維護；參數個數與型別都不檢查 | 改用 `String.replace` 就有標籤注入風險；漏代入會原樣顯示 `<player_1>`；廣播要自己逐一處理 |
 
 ## 註釋慣例（2026-12-08，使用者要求「整個插件都做中英雙語註釋，加上 javadoc @param，javadoc 也做雙語」）
 - 所有 Java 檔：類別、方法、建構子、事件處理器都有 javadoc，`@param`／`@return` 寫成「English / 中文」；
@@ -87,3 +87,4 @@ API 本身的設計見 `api-usability.md`。
   - 只給 `i18ntest.json.ping`：`/json-ping` 可用（"EI18N_En: 1 ms (good)"），`/json-kill` 仍被擋。
   - RCON：`json-ping` 回 "Console must name a player: /json-ping <player>"、`replace-ping EI18N_En` 回英文延遲、`enum-heal EI18N_En` 成功（bot 收到 "Rcon healed you."）。
   - 測完 `permission clear` 兩個 bot、移除 bot。
+- 2026-12-25（`essentialsi18n-b`，I18NTest-Replace 1.1.0，改用 `Placeholder.unparsed`）：`/replace-ping`、`/replace-heal`、`/replace-kill`、`/replace-menu` 中文文本與代入值皆正確；RCON 執行 `replace-ping` 時 `<player>` 照字面顯示。本機以半個標籤、`§`、下一個佔位符等 5 組惡意值測試，都只顯示為文字。

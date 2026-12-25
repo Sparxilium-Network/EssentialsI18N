@@ -4,12 +4,14 @@ import com.sparxilium.essentialsi18n.api.Messages;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 /**
- * The three small helpers every command of this plugin needs: get the raw text, make a value safe, turn the
- * finished text into a Component. The {@code replace} calls themselves stay in each command, where they can be seen.
- * <br>本插件每個指令都需要的三個小工具：取原始文字、讓值變安全、把完成的文字轉成 Component。
- * {@code replace} 本身留在各個指令裡，看得到。
+ * The three small helpers every command of this plugin needs: get the raw text, give a placeholder its
+ * value, turn the text into a Component. Which placeholders are replaced stays visible in each command.
+ * <br>本插件每個指令都需要的三個小工具：取原始文字、指定佔位符的值、把文字轉成 Component。
+ * 要代入哪些佔位符留在各個指令裡，看得到。
  */
 final class Texts {
     private static final MiniMessage MM = MiniMessage.miniMessage();
@@ -51,27 +53,30 @@ final class Texts {
     }
 
     /**
-     * Makes a value safe to put into the text: tags in it ({@code <click:run_command:...>}) are shown as text, not
-     * run. Player names cannot contain {@code <}, but chat text, item names and nicknames can, so every value goes
-     * through here.
-     * <br>讓值可以安全放進文字：裡面的標籤（{@code <click:run_command:...>}）只會顯示，不會生效。
-     * 玩家名稱不會有 {@code <}，但聊天內容、物品名稱、暱稱可能有，所以每個值都經過這裡。
+     * The value for one placeholder: {@code <name>} in the text becomes this value, shown exactly as it is. Tags in it
+     * ({@code <click:run_command:...>}) never run. Do not use {@code String.replace} for this, not even with
+     * {@code escapeTags}: a value can contain half a tag, or the next placeholder, and get around the escaping.
+     * <br>一個佔位符的值：文字裡的 {@code <name>} 會換成這個值，並照原樣顯示，裡面的標籤（{@code <click:run_command:...>}）
+     * 不會生效。不要用 {@code String.replace} 代入，加上 {@code escapeTags} 也不行：值裡可以放半個標籤或下一個佔位符來繞過跳脫。
      *
+     * @param name  the placeholder without {@code < >}, e.g. {@code player_1} / 佔位符，不含 {@code < >}，例如 {@code player_1}
      * @param value any value; numbers are turned into strings / 任何值；數字會轉成字串
-     * @return the escaped string / 跳脫後的字串
+     * @return the replacement, for {@link #parse} or {@code sendRichMessage} / 代入規則，交給 {@link #parse} 或 {@code sendRichMessage}
      */
-    static String safe(Object value) {
-        return MM.escapeTags(String.valueOf(value));
+    static TagResolver value(String name, Object value) {
+        return Placeholder.unparsed(name, String.valueOf(value));
     }
 
     /**
-     * Turns the finished text into a Component, for item names, titles or {@code Audience.sendMessage}.
-     * <br>把完成的文字轉成 Component，給物品名稱、標題或 {@code Audience.sendMessage} 用。
+     * Replaces the placeholders and turns the text into a Component, for item names, titles or
+     * {@code Audience.sendMessage}.
+     * <br>代入佔位符並把文字轉成 Component，給物品名稱、標題或 {@code Audience.sendMessage} 用。
      *
-     * @param text MiniMessage text with every placeholder replaced / 佔位符都已代入的 MiniMessage 文字
+     * @param text   MiniMessage text / MiniMessage 文字
+     * @param values the placeholder values, see {@link #value} / 佔位符的值，見 {@link #value}
      * @return the Component / Component
      */
-    static Component parse(String text) {
-        return MM.deserialize(text);
+    static Component parse(String text, TagResolver... values) {
+        return MM.deserialize(text, values);
     }
 }

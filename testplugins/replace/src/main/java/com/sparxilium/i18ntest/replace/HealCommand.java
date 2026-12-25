@@ -43,10 +43,10 @@ final class HealCommand {
             .executes(ctx -> {
                 CommandSender sender = ctx.getSource().getSender();
                 if (!(sender instanceof Player self)) {
-                    // Shared text, also used by /replace-ping; the usage contains "<player>", which safe() keeps as text
-                    // 共用文本，/replace-ping 也用；用法裡的 "<player>" 經過 safe() 才會照字面顯示
-                    sender.sendRichMessage(texts.get(sender, "common.name-a-player")
-                        .replace("<usage>", Texts.safe("/replace-heal <player>")));
+                    // Shared text, also used by /replace-ping; the "<player>" in the usage is shown as text
+                    // 共用文本，/replace-ping 也用；用法裡的 "<player>" 會照字面顯示
+                    sender.sendRichMessage(texts.get(sender, "common.name-a-player"),
+                        Texts.value("usage", "/replace-heal <player>"));
                     return 0;
                 }
                 heal(sender, self);
@@ -84,12 +84,12 @@ final class HealCommand {
             } else {
                 // Same placeholder name, different person per key: <player_1> is the healed player here...
                 // 同一個佔位符名稱在不同 key 代表不同人：這裡 <player_1> 是被治療者……
-                healer.sendRichMessage(texts.get(healer, "heal.other")
-                    .replace("<player_1>", Texts.safe(target.getName())));
+                healer.sendRichMessage(texts.get(healer, "heal.other"),
+                    Texts.value("player_1", target.getName()));
                 // ...and the healer here
                 // ……這裡是治療者
-                target.sendRichMessage(texts.get(target, "heal.by")
-                    .replace("<player_1>", Texts.safe(healer.getName())));
+                target.sendRichMessage(texts.get(target, "heal.by"),
+                    Texts.value("player_1", healer.getName()));
             }
         }, null);
     }

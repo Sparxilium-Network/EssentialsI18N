@@ -65,9 +65,8 @@ final class KillCommand implements Listener {
                     () -> pending.remove(target.getUniqueId()));
 
                 // "kill.done": "<gray>You killed <white><player_1></white>."
-                String text = texts.get(sender, "kill.done")
-                    .replace("<player_1>", Texts.safe(target.getName()));
-                sender.sendRichMessage(text);
+                String text = texts.get(sender, "kill.done");
+                sender.sendRichMessage(text, Texts.value("player_1", target.getName()));
                 return Command.SINGLE_SUCCESS;
             }))
             .build();
@@ -89,16 +88,14 @@ final class KillCommand implements Listener {
             return;
         }
         event.deathMessage(null);
-        String victimName = Texts.safe(victim.getName());
-        String killerName = Texts.safe(killer);
-        // Every player and the console: each takes the text of their own language, then does the same replaces
-        // 每位玩家與 console：各自取自己語言的文字，再做同樣的 replace
+        // Every player and the console: each takes the text of their own language, then fills in the same values
+        // 每位玩家與 console：各自取自己語言的文字，再代入同樣的值
         Bukkit.getServer().forEachAudience(viewer -> {
             // "kill.broadcast": "<red><player_1></red> <gray>was struck down by</gray> <gold><player_2></gold>"
-            String text = texts.get(viewer, "kill.broadcast")
-                .replace("<player_1>", victimName)
-                .replace("<player_2>", killerName);
-            viewer.sendMessage(Texts.parse(text));
+            String text = texts.get(viewer, "kill.broadcast");
+            viewer.sendMessage(Texts.parse(text,
+                Texts.value("player_1", victim.getName()),
+                Texts.value("player_2", killer)));
         });
     }
 }

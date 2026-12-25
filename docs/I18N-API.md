@@ -1,6 +1,6 @@
 # EssentialsI18N API 使用說明
 
-> 最後修改：2026-12-24 ｜ 基於 commit：`dfbc53d`
+> 最後修改：2026-12-25 ｜ 基於 commit：`a7f5136`
 
 其他插件透過 EssentialsI18N 取得玩家語言的文本。可直接執行的範例見第 5 節（`testplugins/` 的三個範例插件）。
 
@@ -177,7 +177,7 @@ EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取�
 |------|------|------|------|
 | I18NTest-Json | `testplugins/json/` | key 寫字串，具名參數 `{player}`＋`Arg.of(...)` | `lang/<語言>.json`（巢狀物件依指令分組） |
 | I18NTest-Enum | `testplugins/enum/` | key 全列在 `Msg` enum，位置參數 `{0}`、`{1}` | `lang/<語言>.yml`（可寫註解說明參數） |
-| I18NTest-Replace | `testplugins/replace/` | `raw()` 取原始文字，自己 `replace("<player_1>", …)` | `lang/<語言>.json` |
+| I18NTest-Replace | `testplugins/replace/` | `raw()` 取原始文字，自己代入 `<player_1>` | `lang/<語言>.json` |
 
 | 功能 | JSON | enum | replace |
 |------|------|------|------|
@@ -193,12 +193,12 @@ EssentialsI18N 不是必要相依時，用 `EssentialsI18NProvider.find()` 取�
 - `Actions`：共用的遊戲邏輯（治療、依延遲挑文本）。治療指令和選單的治療按鈕用同一段程式、同一則文本；
   延遲指令和選單的延遲按鈕也一樣。`common.*` 文本（只有玩家可用、console 要指定玩家）由多個指令共用。
 - 各寫法自己的共用文本工具：JSON 直接共用 `Messages`；enum 是 `Msg`（所有 key 的 enum，啟動時檢查語言檔）；
-  replace 是 `Texts`（`get` 取原始文字、`safe` 跳脫值、`parse` 轉 Component）。
+  replace 是 `Texts`（`get` 取原始文字、`value` 指定佔位符的值、`parse` 轉 Component）。
 
 | | JSON | enum | replace |
 |------|------|------|------|
 | key | 呼叫處直接寫字串 | `Msg` 常數，打錯會編譯失敗，開服時檢查語言檔有沒有漏寫 | 呼叫處直接寫字串 |
-| 參數 | 具名 `{player}`，翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；意義寫在 `Msg` 常數的 javadoc | 佔位符 `<player_1>`，程式自己 `replace`；值要自己跳脫 |
+| 參數 | 具名 `{player}`，翻譯可自由調換順序；API 自動跳脫 | 位置 `{0}`、`{1}`；意義寫在 `Msg` 常數的 javadoc | 佔位符 `<player_1>`，程式自己用 `Placeholder.unparsed` 代入 |
 | 廣播 | `msg.send(Bukkit.getServer(), key, …)` 一行，API 依每個接收者的語言轉換 | 同 JSON | 要逐一處理每個接收者（各自取文字、replace、送出） |
 | 適合 | 訊息少、想寫得短；翻譯人員需要看懂參數名稱 | 訊息多、想讓 IDE 補全與找使用處 | 習慣「取字串 → replace → 送出」、從舊插件改過來 |
 
@@ -217,13 +217,14 @@ Actions.pingText(ping).send(viewer, target.getName(), ping);   // pingText 回�
 ```java
 // replace（testplugins/replace/…/PingCommand.java）
 // "ping": { "good": "<white><player_1></white><gray>: <green><ping> ms</green> (good)" }
-String text = texts.get(viewer, Actions.pingKey(ping))         // = msg.raw(localeOf(viewer), key).orElse(key)
-    .replace("<player_1>", Texts.safe(target.getName()))       // safe = MiniMessage.escapeTags
-    .replace("<ping>", Texts.safe(ping));
-viewer.sendRichMessage(text);
+String text = texts.get(viewer, Actions.pingKey(ping));        // = msg.raw(localeOf(viewer), key).orElse(key)
+viewer.sendRichMessage(text,
+    Texts.value("player_1", target.getName()),                 // value = Placeholder.unparsed(名稱, 字串)
+    Texts.value("ping", ping));
 ```
-- replace 寫法替換進去的值會被當成 MiniMessage 解析：玩家名稱只有英數字與底線所以安全，但聊天內容、物品名稱、暱稱等
-  可自訂的文字一定要先跳脫，否則 `<click:run_command:...>` 這類標籤會生效。JSON／enum 寫法由 API 代入參數，自動跳脫。
+- 自己代入值時一律用 `Placeholder.unparsed`，**不要用 `String.replace`**，加上 `escapeTags` 也不行：聊天內容、物品名稱、暱稱等
+  可自訂的文字能用半個標籤繞過跳脫，讓 `<click:run_command:...>` 生效。JSON／enum 寫法由 API 代入參數，已經處理好。
+- 參數不能放在標籤的屬性裡：`<click:run_command:'/msg {player}'>` 不會代入。需要時請在程式裡用 `Component.clickEvent(...)` 組出來。
 - 選單的標題、物品名稱與說明要的是 `Component`：JSON／enum 用 `component()`；replace 用 `MiniMessage.deserialize`。
 - 權限：`i18ntest.<json|enum|replace>.<kill|heal|ping|menu>`，或父權限 `i18ntest.json`、`i18ntest.enum`、`i18ntest.replace`；console 與 RCON 不需要權限；
   全部預設不給（OP 也沒有）。完整的指令與權限表見 [PERMISSIONS.md](PERMISSIONS.md)。

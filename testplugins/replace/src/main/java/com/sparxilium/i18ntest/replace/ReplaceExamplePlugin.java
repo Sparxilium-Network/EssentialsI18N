@@ -14,13 +14,13 @@ import org.bukkit.plugin.java.JavaPlugin;
  *   <li>One namespace {@code i18ntest-replace}; language files {@code lang/<locale>.json} with placeholders like
  *       {@code <player_1>}.
  *       <br>一個 namespace {@code i18ntest-replace}；語言檔 {@code lang/<語言>.json}，佔位符寫成 {@code <player_1>}。</li>
- *   <li>Each message: get the raw text with {@link Texts#get}, fill it in with {@code String.replace}, send it with
- *       {@code sendRichMessage}. The same "get a string, replace, send" habit as plugins with hard-coded texts.
- *       <br>每則訊息：用 {@link Texts#get} 取原始文字、{@code String.replace} 代入、{@code sendRichMessage} 送出。
+ *   <li>Each message: get the raw text with {@link Texts#get}, then send it with {@code sendRichMessage}
+ *       and the {@link Texts#value} of every placeholder. The same "get a string, replace, send" habit as plugins with hard-coded texts.
+ *       <br>每則訊息：用 {@link Texts#get} 取原始文字，再用 {@code sendRichMessage} 連同每個佔位符的 {@link Texts#value} 送出。
  *       和寫死文字的插件一樣是「取字串 → replace → 送出」。</li>
- *   <li>The plugin, not the API, fills in the values, so it must escape them itself ({@link Texts#safe}); and a
+ *   <li>The plugin, not the API, fills in the values; never with {@code String.replace}, see {@link Texts#value}. A
  *       broadcast has to loop over every receiver, because each one needs their own language before replacing.
- *       <br>值由插件自己代入，不是 API，所以要自己跳脫（{@link Texts#safe}）；廣播也要逐一處理每個接收者，
+ *       <br>值由插件自己代入，不是 API；不要用 {@code String.replace}，原因見 {@link Texts#value}。廣播也要逐一處理每個接收者，
  *       因為每個人都要先取自己語言的文字再 replace。</li>
  *   <li>Shared inside the plugin: {@link Texts} and {@link Actions}. The heal command and the menu's heal button use
  *       the same code and the same text.

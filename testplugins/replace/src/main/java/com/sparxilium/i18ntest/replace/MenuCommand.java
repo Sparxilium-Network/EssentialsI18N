@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,9 +24,9 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code /replace-menu}: a chest menu whose title, button names and descriptions follow the opener's language.
- * Item names and lore need a Component, so the replaced text goes through {@link Texts#parse}.
+ * Item names and lore need a Component, so the text goes through {@link Texts#parse}.
  * <br>{@code /replace-menu}：箱子選單，標題、按鈕名稱與說明依開啟者的語言顯示。
- * 物品名稱與說明要的是 Component，所以 replace 完的文字要經過 {@link Texts#parse}。
+ * 物品名稱與說明要的是 Component，所以文字要經過 {@link Texts#parse}。
  */
 final class MenuCommand implements Listener {
     private final Texts texts;
@@ -72,16 +73,16 @@ final class MenuCommand implements Listener {
             }),
             // Same key choice and text as /replace-ping
             // key 的選法與文本都和 /replace-ping 相同
-            new Button(14, Material.CLOCK, "ping", p -> Map.of("<ping>", p.getPing()), p -> {
+            new Button(14, Material.CLOCK, "ping", p -> Map.of("ping", p.getPing()), p -> {
                 p.closeInventory();
-                p.sendRichMessage(texts.get(p, Actions.pingKey(p.getPing()))
-                    .replace("<player_1>", Texts.safe(p.getName()))
-                    .replace("<ping>", Texts.safe(p.getPing())));
+                p.sendRichMessage(texts.get(p, Actions.pingKey(p.getPing())),
+                    Texts.value("player_1", p.getName()),
+                    Texts.value("ping", p.getPing()));
             }),
-            new Button(16, Material.BOOK, "language", p -> Map.of("<locale>", texts.locale(p)), p -> {
+            new Button(16, Material.BOOK, "language", p -> Map.of("locale", texts.locale(p)), p -> {
                 p.closeInventory();
-                p.sendRichMessage(texts.get(p, "menu.your-language")
-                    .replace("<locale>", Texts.safe(texts.locale(p))));
+                p.sendRichMessage(texts.get(p, "menu.your-language"),
+                    Texts.value("locale", texts.locale(p)));
             }),
             new Button(22, Material.BARRIER, "close", p -> Map.of(), Player::closeInventory));
     }
@@ -108,21 +109,20 @@ final class MenuCommand implements Listener {
     }
 
     /**
-     * Gets a text, replaces every placeholder of the map with its escaped value, and turns it into a Component
+     * Gets a text, replaces every placeholder of the map with its value, and turns it into a Component
      * without the default italics of item names.
-     * <br>取得文字、把 map 裡每個佔位符換成跳脫過的值，再轉成 Component，並去掉物品名稱預設的斜體。
+     * <br>取得文字、把 map 裡每個佔位符換成對應的值，再轉成 Component，並去掉物品名稱預設的斜體。
      *
      * @param viewer       who will read it / 要看這段文字的人
      * @param key          the key / key
-     * @param placeholders placeholder → value, e.g. "&lt;ping&gt;" → 42 / 佔位符 → 值，例如 "&lt;ping&gt;" → 42
+     * @param placeholders placeholder → value, e.g. "ping" → 42 / 佔位符 → 值，例如 "ping" → 42
      * @return the finished Component / 完成的 Component
      */
     private Component item(Player viewer, String key, Map<String, Object> placeholders) {
-        String text = texts.get(viewer, key);
-        for (var entry : placeholders.entrySet()) {
-            text = text.replace(entry.getKey(), Texts.safe(entry.getValue()));
-        }
-        return Texts.parse(text).decoration(TextDecoration.ITALIC, false);
+        TagResolver[] values = placeholders.entrySet().stream()
+            .map(entry -> Texts.value(entry.getKey(), entry.getValue()))
+            .toArray(TagResolver[]::new);
+        return Texts.parse(texts.get(viewer, key), values).decoration(TextDecoration.ITALIC, false);
     }
 
     /**
